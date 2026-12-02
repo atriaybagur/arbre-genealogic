@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Arbre Triay Bagur</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column. First the junction drawn as two lines falling from a shared couple, then the full pedigree as an expandable outline. */
+:root{
+  --bg:#f3f6f8; --surface:#ffffff; --ink:#14222e; --muted:#5b6b78; --line:#cfd8df;
+  --joan:#1d6a8c; --joan-soft:#dcecf3;
+  --maria:#a8452a; --maria-soft:#f6e3db;
+  --both:#5a3f86; --both-soft:#e9e2f4; --mark:#b06a00; --mark-soft:#fbeccd;
+  --display:"Spectral",Georgia,"Times New Roman",serif;
+  --ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1a22; --surface:#17252f; --ink:#e6edf2; --muted:#93a4b1; --line:#2c3e4b;
+  --joan:#6fc0e0; --joan-soft:#16394a; --maria:#ee9478; --maria-soft:#4a2518; --both:#b9a0e6; --both-soft:#33264d; --mark:#f2b33d; --mark-soft:#4a3508; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1a22; --surface:#17252f; --ink:#e6edf2; --muted:#93a4b1; --line:#2c3e4b;
+  --joan:#6fc0e0; --joan-soft:#16394a; --maria:#ee9478; --maria-soft:#4a2518; --both:#b9a0e6; --both-soft:#33264d; --mark:#f2b33d; --mark-soft:#4a3508; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:1.35rem;margin:0;text-wrap:balance}
+p{margin:0;max-width:65ch}
+.lede{color:var(--muted);margin-top:10px}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+section{display:flex;flex-direction:column;gap:14px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.facts b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.82rem;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.chip small{display:block;color:var(--muted);font-size:.74rem}
+.chip[aria-pressed="true"]{border-color:var(--both);background:var(--both-soft)}
+.chip:focus-visible,.tog:focus-visible,input:focus-visible,.link:focus-visible{outline:2px solid var(--both);outline-offset:2px}
+.link{font:inherit;font-size:.85rem;background:none;border:0;color:var(--both);cursor:pointer;padding:0;text-decoration:underline;align-self:flex-start}
+/* junction drawing */
+.join{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 14px;display:flex;flex-direction:column;align-items:center}
+.box{font-family:var(--display);font-size:1rem;line-height:1.25;text-align:center;padding:8px 10px;border-radius:6px;min-width:0;overflow-wrap:anywhere}
+.box span{display:block;font-family:var(--ui);font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.top{background:var(--both-soft);border:1.5px solid var(--both);max-width:100%}
+.top .box{padding:2px 6px}
+.top{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;padding:8px 10px;border-radius:8px}
+.top i{font-style:normal;color:var(--both);font-family:var(--ui)}
+.fork{width:50%;height:22px;border:1.5px solid var(--line);border-bottom:0;margin-top:10px;position:relative}
+.fork::before{content:"";position:absolute;left:50%;top:-11px;height:10px;border-left:1.5px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;width:100%}
+.col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.col .box{width:100%;max-width:260px;box-sizing:border-box}
+.col.j .box{background:var(--joan-soft)} .col.m .box{background:var(--maria-soft)}
+.col.j .box.end{border:1.5px solid var(--joan)} .col.m .box.end{border:1.5px solid var(--maria)}
+.pair{display:flex;flex-direction:column;gap:2px}
+.pair i{font-style:normal;font-family:var(--ui);font-size:.8rem;color:var(--muted);line-height:1}
+.pair .off{color:var(--muted);font-style:italic}
+.stem{height:14px;border-left:1.5px solid var(--line)}
+.rank{font-size:.72rem;color:var(--muted);margin:2px 0}
+.merge{width:50%;height:18px;border:1.5px solid var(--line);border-top:0;margin-bottom:0}
+.down{display:flex;flex-direction:column;align-items:center}
+.down .box{background:var(--bg);border:1px solid var(--line)}
+.verdict{font-size:.9rem;color:var(--muted);text-align:center;margin-top:14px;max-width:52ch}
+.verdict b{color:var(--ink)}
+/* pedigree outline */
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+input[type=search]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);flex:1 1 220px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.dj{background:var(--joan)} .dm{background:var(--maria)} .db{background:var(--both)}
+.scroller{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 10px}
+ul.t{list-style:none;margin:0;padding:0}
+ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
+.row{display:flex;align-items:baseline;gap:6px;white-space:nowrap;padding:2px 0}
+.tog{font:inherit;width:20px;height:20px;line-height:1;flex:none;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer;padding:0;font-size:.8rem}
+.tog[disabled]{visibility:hidden}
+.nm{font-family:var(--display);font-size:1rem}
+.dt{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--both);border:1px solid var(--both);border-radius:3px;padding:0 4px}
+.gen{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
+.results{display:flex;flex-direction:column;gap:6px}
+.res{font-size:.86rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere}
+.res b{font-family:var(--display);font-size:1rem;font-weight:600}
+.res .path{color:var(--muted);font-size:.8rem;margin-top:2px}
+.src{font-size:.8rem;color:var(--muted)}
+#status{color:var(--muted)}
+
+.stage{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;height:min(72vh,680px);min-height:420px}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.zbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.zb{font:inherit;font-size:.85rem;min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.zb:focus-visible{outline:2px solid var(--both);outline-offset:2px}
+.info{font-size:.88rem;min-height:2.6em}
+.info b{font-family:var(--display);font-size:1.05rem;font-weight:600}
+.info .path{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+.res{cursor:pointer}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Menorca · avantpassats de la família Triay Bagur</div>
+    <h1>Sa família del pare i sa de la mare</h1>
+    <p class="lede">Tots els avantpassats coneguts de les dues bandes en un sol arbre: els Triay, Robert, Genestar i Pons per part de pare, i els Bagur, Faner i Gornés per part de mare. Quasi tots són de Ciutadella, i les dues bandes es troben moltes vegades més amunt.</p>
+  </header>
+
+  <section>
+    <h2>On s'ajunten</h2>
+    <p class="src">Tria una parella per veure on s'ajunten les seves dues línies.</p>
+    <div class="chips" id="pairs"></div>
+    <p id="status">Carregant l'arbre…</p>
+    <div class="join" id="join" hidden></div>
+    <div class="eyebrow" id="chipsLabel" hidden>Altres llocs on s'ajunten, del més proper al més llunyà</div>
+    <div class="chips" id="chips"></div>
+    <button class="link" id="more" hidden>Mostra'n més</button>
+  </section>
+
+  <section>
+    <h2>Arbre amb zoom</h2>
+    <p class="src">Roda del ratolí o pessic amb dos dits per fer zoom, arrossega per moure't. Tu ets a baix i cada fila cap amunt és una generació més enrere. Cada persona surt una sola vegada: quan una altra branca hi torna a arribar, una línia corba lila les uneix. Ton pare és a l'esquerra i ta mare a la dreta. Les línies gruixades són el lligam més proper de la parella triada a dalt.</p>
+    <div class="stage">
+      <canvas id="cv" aria-label="Arbre d'avantpassats amb zoom"></canvas>
+      <div class="zbtns">
+        <button class="zb" id="zin" type="button" aria-label="Acosta">+</button>
+        <button class="zb" id="zout" type="button" aria-label="Allunya">−</button>
+        <button class="zb" id="zfit" type="button">Tot</button>
+        <button class="zb" id="zpare" type="button">Pare</button>
+        <button class="zb" id="zmare" type="button">Mare</button>
+        <button class="zb" id="zjoin" type="button">Lligam</button>
+        <button class="zb" id="zavis" type="button">Avis cosins</button>
+      </div>
+    </div>
+    <p class="src"><span class="dot" style="background:var(--mark)"></span>La línia taronja marca per on els avis materns eren <b>cosins tercers</b>: tots dos baixen de Joan Bagur Cantallops i Maria Comellas Mesquida, quatre generacions amunt. Pitja «Avis cosins» per anar-hi.</p>
+    <div class="info" id="info">Pitja una persona per veure qui és.</div>
+  </section>
+
+  <section>
+    <h2>Tota la línia ancestral</h2>
+    <div class="facts" id="facts"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Cerca un nom o llinatge (p. ex. Triay, Genestar, Faner)" aria-label="Cerca una persona">
+      <div class="legend">
+        <span><span class="dot dj"></span>només per part de pare</span>
+        <span><span class="dot dm"></span>només per part de mare</span>
+        <span><span class="dot db"></span>de totes dues bandes</span>
+      </div>
+    </div>
+    <div class="results" id="results"></div>
+    <div class="scroller"><ul class="t" id="tree"></ul></div>
+    <p class="src">Pitja el quadret d'una persona per obrir els seus pares. Font: arbre públic d'Antoni Guasch Bosch a Geneanet (aguasch), notes manuscrites de l'àvia i el que ha dit la família. Les persones vives no surten a Geneanet: els noms de les persones vives s'han llevat d'aquesta versió pública, i el tram fins als besavis ve de la família, no de l'arbre. De Margarita Pons Pons no se'n coneixen els pares. Les dates són les de l'arbre («1809-» vol dir nascut el 1809, «ca» aproximat). Les persones sense pares són el punt on s'acaba la constància.</p>
+  </section>
+</div>
+
+<script>
+(async function(){
+  const $=id=>document.getElementById(id);
+  let P;
+  try{ P=await (await fetch('arbre-dades.json')).json(); }
+  catch(e){ $('status').textContent="No s'han pogut carregar les dades de l'arbre."; return; }
+  const ALEX=0, PARE=1, MARE=2;
+  const name=i=>P[i][0], dates=i=>P[i][1], par=i=>[P[i][2],P[i][3]].filter(x=>x>=0);
+  // depth (shortest) from a root to every ancestor, plus the child used on that shortest path
+  function bfs(root){ const d=new Map([[root,0]]), via=new Map(); let q=[root];
+    while(q.length){ const n=[]; for(const c of q) for(const p of par(c)) if(!d.has(p)){ d.set(p,d.get(c)+1); via.set(p,c); n.push(p);} q=n; }
+    return {d,via}; }
+  const A=bfs(ALEX);
+  // where the lines of two people meet: junction people are shared ancestors with a child that is not shared
+  function analyse(a,b){ const J=bfs(a), M=bfs(b); const common=i=>J.d.has(i)&&M.d.has(i);
+    const junc=new Set();
+    for(const side of [J,M]) for(const c of side.d.keys()) if(!common(c)) for(const p of par(c)) if(common(p)) junc.add(p);
+    const couples=[]; const seen=new Set();
+    for(const side of [J,M]) for(const c of side.d.keys()) if(!common(c)){ const ps=par(c).filter(p=>junc.has(p)); if(!ps.length) continue;
+      const k=ps.slice().sort().join('-'); if(seen.has(k)) continue; seen.add(k);
+      couples.push({ps, dj:J.d.get(ps[0]), dm:M.d.get(ps[0])}); }
+    couples.sort((x,y)=>(x.dj+x.dm)-(y.dj+y.dm)||x.dj-y.dj);
+    return {J,M,common,junc,couples}; }
+  const idOf=n=>P.findIndex(p=>p[0]===n);
+  const PAIRS=[
+    {a:PARE,b:MARE,label:'El pare i la mare',na:'el pare',nb:'la mare',down:[ALEX]},
+    {a:4160,b:4161,label:"Els avis paterns",na:"l'avi patern",nb:"l'àvia paterna",down:[PARE,ALEX]},
+    {a:3,b:4,label:"Els avis materns",na:"l'avi matern",nb:"l'àvia materna",down:[MARE,ALEX]}
+  ].filter(p=>p.a>=0&&p.b>=0);
+  PAIRS.forEach(p=>p.an=analyse(p.a,p.b));
+  // colours never change: father's side, mother's side, or both
+  const base=PAIRS[0].an, J=base.J, M=base.M, common=base.common, junc=base.junc;
+  const cls=i=> common(i)?'db': (J.d.has(i)?'dj': (M.d.has(i)?'dm':''));
+  let pair=PAIRS[0], couples=pair.an.couples;
+  const ORD=['','cosins germans','cosins segons','cosins tercers','cosins quarts','cosins cinquens','cosins sisens','cosins setens','cosins vuitens'];
+  function kin(dj,dm){ const g=Math.min(dj,dm)-1, r=Math.abs(dj-dm);
+    let s= g<=0 ? 'parents en línia directa' : (ORD[g]||('cosins de grau '+g));
+    if(r) s+=', amb '+r+(r===1?' generació':' generacions')+' de diferència';
+    return s; }
+  function chain(side,p){ const out=[]; let x=p; while(side.via.has(x)){ x=side.via.get(x); out.push(x);} return out; }
+  const el=(t,c,h)=>{const e=document.createElement(t); if(c) e.className=c; if(h!==undefined) e.textContent=h; return e;};
+  function box(i,extra){ const b=el('div','box'+(extra?' '+extra:'')); b.append(name(i)); if(dates(i)) b.append(el('span','',dates(i))); return b; }
+  const RANK=['fill','nét','besnét','rebesnét'];
+  function draw(c){
+    const j=$('join'); j.textContent='';
+    const top=el('div','top'); c.ps.forEach((p,n)=>{ if(n) top.append(el('i','','×')); top.append(box(p)); }); j.append(top);
+    j.append(el('div','fork'));
+    const cols=el('div','cols');
+    for(const [side,k] of [[pair.an.J,'j'],[pair.an.M,'m']]){ const col=el('div','col '+k); const ch=chain(side,c.ps[0]);
+      ch.forEach((x,n)=>{ if(n) col.append(el('div','stem'));
+        if(n===ch.length-2){ const end=ch[ch.length-1]; const b=el('div','box pair');
+          par(end).forEach((p,k2)=>{ if(k2) b.append(el('i','','×')); const s=el('div',p===x?'on':'off'); s.append(name(p)); if(dates(p)) s.append(el('span','',dates(p))); b.append(s); });
+          col.append(b); }
+        else col.append(box(x, n===ch.length-1?'end':'')); }); cols.append(col); }
+    j.append(cols);
+    j.append(el('div','merge'));
+    const down=el('div','down'); down.append(el('div','rank','es casen')); pair.down.forEach((x,n)=>{ if(n) down.append(el('div','stem')); down.append(box(x)); }); j.append(down);
+    const v=el('p','verdict'); v.append('Per aquest costat, '+pair.na+' i '+pair.nb+' són ', el('b','',kin(c.dj,c.dm)), ': '+c.dj+' generacions amunt per una banda i '+c.dm+' per s\'altra.'); j.append(v);
+    j.hidden=false;
+    document.querySelectorAll('#chips .chip').forEach(b=>b.setAttribute('aria-pressed', b._c===c));
+  }
+  let shown=10;
+  function chips(){ const box=$('chips'); box.textContent='';
+    couples.slice(0,shown).forEach(c=>{ const b=el('button','chip'); b._c=c; b.type='button';
+      b.append(c.ps.map(name).join(' × ')); b.append(el('small','',kin(c.dj,c.dm))); b.onclick=()=>draw(c); box.append(b); });
+    $('more').hidden= shown>=couples.length; $('more').textContent="Mostra'n més ("+(couples.length-shown)+')'; }
+  $('more').onclick=()=>{ shown+=30; chips(); };
+  let onPair=()=>{};
+  function setPair(p){ pair=p; couples=p.an.couples; shown=10; $('more').hidden=true;
+    document.querySelectorAll('#pairs .chip').forEach(b=>b.setAttribute('aria-pressed', b._p===p));
+    if(couples.length){ $('status').hidden=true; $('chipsLabel').hidden=false; chips(); draw(couples[0]); }
+    else { $('join').hidden=true; $('chips').textContent=''; $('chipsLabel').hidden=true; $('status').hidden=false; $('status').textContent='No hi ha cap avantpassat comú conegut entre '+p.na+' i '+p.nb+'.'; }
+    onPair(); }
+  PAIRS.forEach(p=>{ const b=el('button','chip',p.label); b.type='button'; b._p=p; b.onclick=()=>setPair(p); $('pairs').append(b); });
+  setPair(PAIRS[0]);
+
+  // facts
+  const nCommon=[...J.d.keys()].filter(common).length;
+  const maxGen=Math.max(...A.d.values());
+  const nP=[...J.d.keys()].length-1, nM=[...M.d.keys()].length-1;
+  $('facts').innerHTML='<span><b>'+P.length.toLocaleString('ca')+'</b> persones</span><span><b>'+(maxGen+1)+'</b> generacions fins al segle XVI</span><span><b>'+nP.toLocaleString('ca')+'</b> avantpassats de ton pare</span><span><b>'+nM.toLocaleString('ca')+'</b> de ta mare</span><span><b>'+nCommon.toLocaleString('ca')+'</b> compartits per totes dues bandes</span>';
+
+  // outline
+  function node(i,gen,open){
+    const li=el('li'); const row=el('div','row'); const ps=par(i);
+    const t=el('button','tog', ps.length?'+':''); t.type='button'; t.disabled=!ps.length; t.setAttribute('aria-label','Obre els pares de '+name(i));
+    row.append(t, el('span','gen',String(gen)), el('span','dot '+cls(i)), el('span','nm',name(i)));
+    if(dates(i)) row.append(el('span','dt',dates(i)));
+    if(junc.has(i)) row.append(el('span','tag','unió'));
+    li.append(row);
+    let ul=null;
+    const toggle=(deep)=>{ if(!ul){ ul=el('ul','t'); ps.forEach(p=>ul.append(node(p,gen+1,deep))); li.append(ul); t.textContent='−'; t.setAttribute('aria-expanded','true'); }
+      else { ul.hidden=!ul.hidden; t.textContent=ul.hidden?'+':'−'; t.setAttribute('aria-expanded',String(!ul.hidden)); } };
+    t.onclick=()=>toggle(0);
+    if(open>0 && ps.length) toggle(open-1);
+    return li;
+  }
+  $('tree').append(node(ALEX,1,6));
+
+  // ---- zoomable chart, vertical: Alex at the bottom, one row per generation going up. Each person is drawn once;
+  // when a person is reached again through another child, a curved "join" line runs to the place they already are. ----
+  const cv=$('cv'), ctx=cv.getContext('2d');
+  const root={i:ALEX,g:0,up:null}; const N=[root]; const prim=new Map([[ALEX,root]]); const joins=[];
+  { let q=[root]; while(q.length){ const nx=[]; for(const a of q){ a.kids=[];
+      for(const p of par(a.i)){ if(prim.has(p)){ joins.push({from:a,to:prim.get(p)}); continue; }
+        const b={i:p,g:a.g+1,up:a}; prim.set(p,b); a.kids.push(b); N.push(b); nx.push(b);} } q=nx; } }
+  let rows=0; (function lay(n){ if(!n.kids.length){ n.y=rows++; n.span=1; return; }
+    n.kids.forEach(lay); n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2; n.span=n.kids.reduce((s,k)=>s+k.span,0); })(root);
+  const maxG=Math.max(...N.map(n=>n.g)); const byG=[]; N.forEach(n=>(byG[n.g]=byG[n.g]||[]).push(n));
+  const RH=54, KMAX=180; let W=0,H=0,kx=1,tx=20,ty=0,sel=null;
+  // full path of a pair's closest link, as [child node, parent node] steps on both sides
+  function pathOf(p){ const c=p.an.couples[0]; if(!c) return []; const out=[], seen=new Set();
+    for(const side of [p.an.J,p.an.M]) for(const q of c.ps){ let x=q; while(side.via.has(x)){ const ch=side.via.get(x); const k=ch+'-'+x; if(!seen.has(k)){ seen.add(k); out.push([prim.get(ch),prim.get(x)]); } x=ch; } }
+    return out; }
+  const AVIS=PAIRS.find(p=>p.na==="l'avi matern"); const avis=AVIS?pathOf(AVIS):[]; const avisTop=new Set(AVIS&&AVIS.an.couples[0]?AVIS.an.couples[0].ps:[]);
+  const keepA=new Set(); avis.forEach(e=>{ keepA.add(e[0]); keepA.add(e[1]); });
+  let main=[]; const keep=new Set();
+  function setMain(){ keep.clear(); main=pathOf(pair); main.forEach(e=>{ keep.add(e[0]); keep.add(e[1]); }); keepA.forEach(n=>keep.add(n)); }
+  setMain();
+  const kMin=()=>Math.max(0.02,(W-40)/rows);
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const X=n=>tx+n.y*kx, Y=n=>ty-n.g*RH;
+  const labelled=n=> n.span*kx>=92 || n===sel || keep.has(n) || n.g<=3;
+  function split(i){ const w=name(i).split(' '); const a=[],b=[]; w.forEach(x=>((x.length>1&&x===x.toUpperCase()&&x!=='NN')?b:a).push(x)); return [a.join(' '),b.join(' ')]; }
+  const cut=(t,c)=>t.length>c?t.slice(0,Math.max(3,c-1))+'…':t;
+  function drawChart(){
+    const dpr=window.devicePixelRatio||1; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    const C={j:css('--joan'),m:css('--maria'),b:css('--both'),ink:css('--ink'),mut:css('--muted'),line:css('--line'),bg:css('--surface'),js:css('--joan-soft'),ms:css('--maria-soft'),bs:css('--both-soft')};
+    // tree links
+    ctx.lineWidth=1; ctx.strokeStyle=C.line; ctx.globalAlpha=1; ctx.beginPath();
+    for(const n of N){ if(!n.up) continue; const x1=X(n), x0=X(n.up); if((x1<0&&x0<0)||(x1>W&&x0>W)) continue; const y1=Y(n), y0=Y(n.up); if(y1>H+RH||y0<-RH) continue;
+      const my=y0-RH/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); }
+    ctx.stroke();
+    // join lines
+    const curve=j=>{ const x0=X(j.from), y0=Y(j.from), x1=X(j.to), y1=Y(j.to); if((x1<0&&x0<0)||(x1>W&&x0>W)) return false;
+      ctx.moveTo(x0,y0); const lift=Math.max(RH*0.9, Math.min(140, Math.abs(x1-x0)*0.25)); ctx.bezierCurveTo(x0,y0-lift, x1,y1+lift, x1,y1+10); ctx.lineTo(x1,y1); return true; };
+    ctx.strokeStyle=C.b; ctx.lineWidth=1; ctx.globalAlpha=0.22; ctx.beginPath(); for(const j of joins) curve(j); ctx.stroke();
+    const step=e=>{ const a=e[0], b=e[1]; if(b.up===a){ const x0=X(a), y0=Y(a), x1=X(b), y1=Y(b), my=y0-RH/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); } else curve({from:a,to:b}); };
+    ctx.globalAlpha=1; ctx.lineWidth=2.5; ctx.beginPath(); for(const e of main) step(e); ctx.stroke();
+    ctx.strokeStyle=css('--mark'); ctx.lineWidth=3.5; ctx.beginPath(); for(const e of avis) step(e); ctx.stroke();
+    if(sel){ ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); for(const j of joins) if(j.to===sel||j.from===sel) curve(j); ctx.stroke(); }
+    // nodes
+    ctx.textBaseline='middle'; ctx.textAlign='center'; const lastR=[];
+    for(const n of N){ const x=X(n); if(x<-130||x>W+130) continue; const y=Y(n); if(y<-30||y>H+30) continue;
+      const both=common(n.i), cj=J.d.has(n.i), cm=M.d.has(n.i); const col= both?C.b:(cj?C.j:(cm?C.m:C.mut)); const soft= both?C.bs:(cj?C.js:(cm?C.ms:C.bg));
+      if(!labelled(n)){ const r=Math.min(3.5,Math.max(1.2,kx/3)); ctx.beginPath(); ctx.arc(x,y,r,0,6.3); ctx.fillStyle=col; ctx.fill(); continue; }
+      const room=Math.max(n.span*kx,(n===sel||keep.has(n)||n.g<=3)?150:0); const chars=Math.floor(Math.min(room,170)/6.6);
+      const [a,b]=split(n.i); const t1=cut(a||b,chars), t2=a?cut(b,chars):''; const d=(kx>=40||n===sel)?dates(n.i):'';
+      ctx.font='13px Spectral, Georgia, serif'; let w=Math.max(ctx.measureText(t1).width,ctx.measureText(t2).width)+12; const lines=1+(t2?1:0)+(d?1:0); const h=lines*13+8; let y0=y; if(x-w/2<(lastR[n.g]??-1e9)) y0=y-h-3; else lastR[n.g]=x+w/2+2;
+      const onA=keepA.has(n); ctx.fillStyle=avisTop.has(n.i)?css('--mark-soft'):soft; ctx.strokeStyle=onA?css('--mark'):col; ctx.lineWidth=onA?2.5:((n===sel||junc.has(n.i))?2:1); ctx.beginPath(); ctx.rect(x-w/2,y0-h/2,w,h); ctx.fill(); ctx.stroke();
+      let yy=y0-h/2+4+6.5; ctx.fillStyle=C.ink; ctx.fillText(t1,x,yy); if(t2){ yy+=13; ctx.font='600 12px Spectral, Georgia, serif'; ctx.fillText(t2,x,yy); }
+      if(d){ yy+=13; ctx.font='10px "IBM Plex Sans", sans-serif'; ctx.fillStyle=C.mut; ctx.fillText(d,x,yy); }
+    }
+    // brothers and sisters of the root: drawn beside it, hanging from the same parents
+    sibR=[]; { const cnt=new Map(); ctx.textAlign='center';
+      SIBS.forEach(sb=>{ const n=prim.get(sb.of); if(!n) return; const k=(cnt.get(sb.of)||0)+1; cnt.set(sb.of,k);
+        const x0=X(n), y=Y(n), my=y-RH/2; ctx.font='13px Spectral, Georgia, serif';
+        const w=sb.nm.split(' '); const up=x=>x.length>1&&x===x.toUpperCase()&&!x.startsWith('('); const t1=w.filter(x=>!up(x)).join(' '), t2=w.filter(up).join(' '); const bw=Math.max(ctx.measureText(t1).width,ctx.measureText(t2).width)+12, h=34; const x=x0+sb.side*(22+k*128);
+        ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,my); ctx.lineTo(x,my); ctx.lineTo(x,y); ctx.stroke();
+        ctx.fillStyle=C.bg; ctx.strokeStyle=C.mut; ctx.beginPath(); ctx.rect(x-bw/2,y-h/2,bw,h); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=C.ink; ctx.font='13px Spectral, Georgia, serif'; ctx.fillText(t1,x,y-6.5); ctx.font='600 12px Spectral, Georgia, serif'; ctx.fillText(t2,x,y+6.5);
+        sibR.push({sb,x0:x-bw/2,x1:x+bw/2,y0:y-h/2,y1:y+h/2}); }); }
+    ctx.textAlign='left';
+  }
+  const SIBS=[]; let sibR=[];
+  let raf=0; const redraw=()=>{ if(!raf) raf=requestAnimationFrame(()=>{raf=0; drawChart();}); };
+  function zoomAt(px,f){ const nk=Math.min(KMAX,Math.max(kMin(),kx*f)); tx=px-(px-tx)*nk/kx; kx=nk; redraw(); }
+  function fit(){ kx=kMin(); tx=20; ty=H-34; redraw(); }
+  function frame(x0,x1,g,s){ const span=Math.max(1,Math.abs(x1-x0)); kx=Math.min(KMAX,Math.max(kMin(),W*0.72/span)); tx=W/2-(x0+x1)/2*kx;
+    ty=((g+1.5)*RH<H)? H-34 : H*0.45+g*RH; sel=s||sel; if(s) show(s); redraw(); }
+  function focus(n){ if(!n) return; frame(n.y-n.span/2,n.y+n.span/2,n.g,n); }
+  function show(n){ const I=$('info'); I.textContent=''; const h=el('div'); h.append(el('span','dot '+cls(n.i)), el('b','',name(n.i)), ' ', el('span','dt',dates(n.i))); if(junc.has(n.i)) h.append(' ', el('span','tag','unió')); I.append(h);
+    const line=[]; let x=n; while(x.up){ x=x.up; line.push(name(x.i)); }
+    const extra=joins.filter(j=>j.to===n).map(j=>name(j.from.i));
+    I.append(el('div','path','Generació '+(n.g+1)+(line.length?' · baixa per '+line.join(' → '):'')));
+    if(extra.length) I.append(el('div','path','També hi arriba una altra branca per: '+extra.join(', ')+' (línies negres).')); }
+  function hit(px,py){ const g=Math.round((ty-py)/RH); const L=byG[g]; if(!L) return null; let best=null,bd=1e9;
+    for(const n of L){ const d=Math.abs(X(n)-px); const lim=labelled(n)?60:7; if(d<lim&&d<bd){ bd=d; best=n; } } return best; }
+  function size(){ const r=cv.getBoundingClientRect(); const dpr=window.devicePixelRatio||1; const first=!W; W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(first) fit(); else redraw(); }
+  function goPath(E){ if(!E.length){ fit(); return; } const xs=[]; E.forEach(e=>xs.push(e[0].y,e[1].y)); frame(Math.min(...xs)-2,Math.max(...xs)+2,Math.max(...E.map(e=>e[1].g)),null); }
+  function goJoin(){ goPath(main); }
+  new ResizeObserver(size).observe(cv);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const r=cv.getBoundingClientRect(); zoomAt(e.clientX-r.left,Math.exp(-e.deltaY*0.0022)); },{passive:false});
+  const pts=new Map(); let moved=0, pd=0;
+  cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; pd=0; });
+  cv.addEventListener('pointermove',e=>{ const p=pts.get(e.pointerId); if(!p) return; const dx=e.clientX-p[0], dy=e.clientY-p[1]; const r=cv.getBoundingClientRect();
+    if(pts.size===1){ tx+=dx; ty+=dy; moved+=Math.abs(dx)+Math.abs(dy); p[0]=e.clientX; p[1]=e.clientY; redraw(); }
+    else if(pts.size===2){ p[0]=e.clientX; p[1]=e.clientY; const [a,b]=[...pts.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pd) zoomAt((a[0]+b[0])/2-r.left,d/pd); pd=d; moved=99; } });
+  const up=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pd=0;
+    if(e.type==='pointerup'&&moved<5){ const r=cv.getBoundingClientRect(); const sx=e.clientX-r.left, sy=e.clientY-r.top; const sb=sibR.find(q=>sx>=q.x0&&sx<=q.x1&&sy>=q.y0&&sy<=q.y1); if(sb){ const I=$('info'); I.textContent=''; I.append(el('b','',sb.sb.nm)); I.append(el('div','path',sb.sb.desc)); return; }
+      const n=hit(e.clientX-r.left,e.clientY-r.top); if(n){ sel=n; show(n); redraw(); } } };
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  $('zin').onclick=()=>zoomAt(W/2,1.6); $('zout').onclick=()=>zoomAt(W/2,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=goJoin;
+  $('zavis').onclick=()=>goPath(avis); $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
+  onPair=()=>{ setMain(); if(W) redraw(); };
+  if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+  new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(redraw);
+
+  // search
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const idx=P.map(p=>norm(p[0]));
+  $('q').addEventListener('input',e=>{ const q=norm(e.target.value.trim()); const R=$('results'); R.textContent=''; if(q.length<3) return;
+    const terms=q.split(/\s+/); const hits=[]; for(let i=0;i<P.length&&hits.length<25;i++) if(terms.every(t=>idx[i].includes(t))) hits.push(i);
+    if(!hits.length){ R.append(el('div','res','Cap persona amb aquest nom a l\'arbre.')); return; }
+    hits.sort((a,b)=>A.d.get(a)-A.d.get(b));
+    hits.forEach(i=>{ const r=el('div','res'); const h=el('div'); h.append(el('span','dot '+cls(i)), el('b','',name(i)), ' ', el('span','dt',dates(i))); r.append(h);
+      const path=chain(A,i).map(name).join(' → '); r.append(el('div','path','Generació '+(A.d.get(i)+1)+(path?' · '+path:''))); r.title='Mostra-la a l\'arbre amb zoom'; r.onclick=()=>{ focus(prim.get(i)); cv.scrollIntoView({block:'center',behavior:'smooth'}); }; R.append(r); });
+  });
+})();
+</script>
+
+</body>
+</html>
