@@ -100,6 +100,30 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
 .info b{font-family:var(--display);font-size:1.05rem;font-weight:600}
 .info .path{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
 .res{cursor:pointer}
+
+/* chart controls, details card and search results */
+.zb[aria-pressed="true"]{border-color:var(--both);background:var(--both-soft)}
+.zsep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+#cv:focus-visible{outline:2px solid var(--both);outline-offset:-2px}
+.info.card{position:relative;padding-right:34px}
+.app .info.card{position:absolute;top:10px;bottom:auto;left:102px;width:min(440px,calc(100% - 120px))}
+@media (max-width:700px){ .app .info.card{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:10px;width:auto;right:10px;max-height:40%} #zhome,#zlines{display:none} }
+.info .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+.info .x{position:absolute;right:6px;top:6px;width:24px;height:24px;border:0;border-radius:4px;background:none;color:var(--muted);font-size:1.1rem;line-height:1;cursor:pointer}
+.info .x:hover{background:var(--bg);color:var(--ink)}
+.rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin-top:5px}
+.rl{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);min-width:5.2em}
+.pb{font:inherit;font-family:var(--display);font-size:.92rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:1px 7px;cursor:pointer;text-align:left}
+.pb:hover,.res:hover{border-color:var(--both)}
+.pb:focus-visible,.res:focus-visible,.nmb:focus-visible,.x:focus-visible{outline:2px solid var(--both);outline-offset:2px}
+.pb .dt{font-family:var(--ui)}
+button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:100%}
+.res.cnt{cursor:default;color:var(--muted);font-size:.8rem}
+.nmb{font-size:1rem;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left}
+.nmb:hover{text-decoration:underline}
+.nav{font-size:.82rem;color:var(--both);white-space:nowrap}
+.app .info{max-height:46%;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+@media (max-width:700px){ .zb{min-width:30px;height:30px;padding:0 7px;font-size:.78rem} .app .zbtns{max-width:calc(100% - 20px)} .app .results{top:84px} .bar .lbl{display:none} }
 </style>
 
 <div class="wrap">
@@ -122,21 +146,24 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
 
   <section>
     <h2>Arbre amb zoom</h2>
-    <p class="src">Roda del ratolí o pessic amb dos dits per fer zoom, arrossega per moure't. Tu ets a baix i cada fila cap amunt és una generació més enrere. Cada persona surt una sola vegada: quan una altra branca hi torna a arribar, una línia corba lila les uneix. Ton pare és a l'esquerra i ta mare a la dreta. Les línies gruixades són el lligam més proper de la parella triada a dalt.</p>
+    <p class="src">Roda del ratolí o pessic amb dos dits per fer zoom, arrossega per moure't. Tu ets a baix i cada fila cap amunt és una generació més enrere. Cada persona surt una sola vegada: quan una altra branca hi torna a arribar, una línia corba lila les uneix (es veuen en acostar-te, o amb «Branques repetides»). Ton pare és a l'esquerra i ta mare a la dreta. Les línies gruixades són el lligam més proper de la parella triada a dalt.</p>
+    <p class="src"><a class="nav" href="index.html">Obre l'arbre a pantalla completa →</a></p>
     <div class="stage">
       <canvas id="cv" aria-label="Arbre d'avantpassats amb zoom"></canvas>
       <div class="zbtns">
-        <button class="zb" id="zin" type="button" aria-label="Acosta">+</button>
-        <button class="zb" id="zout" type="button" aria-label="Allunya">−</button>
-        <button class="zb" id="zfit" type="button">Tot</button>
-        <button class="zb" id="zpare" type="button">Pare</button>
-        <button class="zb" id="zmare" type="button">Mare</button>
-        <button class="zb" id="zjoin" type="button">Lligam</button>
-        <button class="zb" id="zavis" type="button">Avis cosins</button>
+        <button class="zb" id="zin" type="button" aria-label="Acosta" title="Acosta">+</button>
+      <button class="zb" id="zout" type="button" aria-label="Allunya" title="Allunya">−</button>
+      <button class="zb" id="zhome" type="button" title="Torna a la vista inicial">Inici</button>
+      <button class="zb" id="zfit" type="button" title="Tot l'arbre, fins al segle XVI">Tot</button>
+      <button class="zb" id="zpare" type="button" title="La banda del pare">Pare</button>
+      <button class="zb" id="zmare" type="button" title="La banda de la mare">Mare</button>
+      <button class="zb" id="zjoin" type="button" title="El lligam més proper de la parella triada">Lligam</button>
+      <button class="zb" id="zavis" type="button" title="Per on els avis materns eren cosins tercers">Avis cosins</button>
+      <button class="zb" id="zlines" type="button" aria-pressed="false" title="Mostra o amaga les línies corbes de les branques que es repeteixen">Branques repetides</button>
       </div>
     </div>
     <p class="src"><span class="dot" style="background:var(--mark)"></span>La línia taronja marca per on els avis materns eren <b>cosins tercers</b>: tots dos baixen de Joan Bagur Cantallops i Maria Comellas Mesquida, quatre generacions amunt. Pitja «Avis cosins» per anar-hi.</p>
-    <div class="info" id="info">Pitja una persona per veure qui és.</div>
+    <div class="info" id="info">Pitja una persona per veure'n la fitxa; dues vegades per anar-hi.</div>
   </section>
 
   <section>
@@ -157,13 +184,22 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
 </div>
 
 <script>
+window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mare", "na": "el pare", "nb": "la mare"}, {"label": "Els avis paterns", "na": "l'avi patern", "nb": "l'àvia paterna"}, {"label": "Els avis materns", "na": "l'avi matern", "nb": "l'àvia materna"}]};
 (async function(){
   const $=id=>document.getElementById(id);
+  const CFG=Object.assign({
+    pairs:[
+      {label:'Ton pare i ta mare',na:'ton pare',nb:'ta mare'},
+      {label:"S'avi Biel i s'àvia Valentina",na:"s'avi Biel",nb:"s'àvia Valentina"},
+      {label:"S'avi Joan i s'àvia Maria",na:"s'avi Joan",nb:"s'àvia Maria"}],
+    you:'Tu', sibs:[]
+  }, window.ARBRE_CFG||{});
   let P;
   try{ P=await (await fetch('arbre-dades.json')).json(); }
-  catch(e){ $('status').textContent="No s'han pogut carregar les dades de l'arbre."; return; }
+  catch(e){ $('status').hidden=false; $('status').textContent="No s'han pogut carregar les dades de l'arbre."; if($('info')) $('info').textContent="No s'han pogut carregar les dades de l'arbre."; return; }
   const ALEX=0, PARE=1, MARE=2;
   const name=i=>P[i][0], dates=i=>P[i][1], par=i=>[P[i][2],P[i][3]].filter(x=>x>=0);
+  const kidsOf=new Map(); P.forEach((p,i)=>par(i).forEach(q=>{ if(!kidsOf.has(q)) kidsOf.set(q,[]); kidsOf.get(q).push(i); }));
   // depth (shortest) from a root to every ancestor, plus the child used on that shortest path
   function bfs(root){ const d=new Map([[root,0]]), via=new Map(); let q=[root];
     while(q.length){ const n=[]; for(const c of q) for(const p of par(c)) if(!d.has(p)){ d.set(p,d.get(c)+1); via.set(p,c); n.push(p);} q=n; }
@@ -175,20 +211,20 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
     for(const side of [J,M]) for(const c of side.d.keys()) if(!common(c)) for(const p of par(c)) if(common(p)) junc.add(p);
     const couples=[]; const seen=new Set();
     for(const side of [J,M]) for(const c of side.d.keys()) if(!common(c)){ const ps=par(c).filter(p=>junc.has(p)); if(!ps.length) continue;
-      const k=ps.slice().sort().join('-'); if(seen.has(k)) continue; seen.add(k);
+      const k=ps.slice().sort((x,y)=>x-y).join('-'); if(seen.has(k)) continue; seen.add(k);
       couples.push({ps, dj:J.d.get(ps[0]), dm:M.d.get(ps[0])}); }
     couples.sort((x,y)=>(x.dj+x.dm)-(y.dj+y.dm)||x.dj-y.dj);
     return {J,M,common,junc,couples}; }
-  const idOf=n=>P.findIndex(p=>p[0]===n);
   const PAIRS=[
-    {a:PARE,b:MARE,label:'El pare i la mare',na:'el pare',nb:'la mare',down:[ALEX]},
-    {a:4160,b:4161,label:"Els avis paterns",na:"l'avi patern",nb:"l'àvia paterna",down:[PARE,ALEX]},
-    {a:3,b:4,label:"Els avis materns",na:"l'avi matern",nb:"l'àvia materna",down:[MARE,ALEX]}
+    Object.assign({a:PARE,b:MARE,down:[ALEX]},CFG.pairs[0]),
+    Object.assign({a:P[PARE][2],b:P[PARE][3],down:[PARE,ALEX]},CFG.pairs[1]),
+    Object.assign({a:P[MARE][2],b:P[MARE][3],down:[MARE,ALEX],avis:true},CFG.pairs[2])
   ].filter(p=>p.a>=0&&p.b>=0);
   PAIRS.forEach(p=>p.an=analyse(p.a,p.b));
   // colours never change: father's side, mother's side, or both
   const base=PAIRS[0].an, J=base.J, M=base.M, common=base.common, junc=base.junc;
   const cls=i=> common(i)?'db': (J.d.has(i)?'dj': (M.d.has(i)?'dm':''));
+  const sideText=i=> i===ALEX?'': common(i)?'de totes dues bandes': (J.d.has(i)?'per part de pare': (M.d.has(i)?'per part de mare':''));
   let pair=PAIRS[0], couples=pair.an.couples;
   const ORD=['','cosins germans','cosins segons','cosins tercers','cosins quarts','cosins cinquens','cosins sisens','cosins setens','cosins vuitens'];
   function kin(dj,dm){ const g=Math.min(dj,dm)-1, r=Math.abs(dj-dm);
@@ -198,7 +234,6 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
   function chain(side,p){ const out=[]; let x=p; while(side.via.has(x)){ x=side.via.get(x); out.push(x);} return out; }
   const el=(t,c,h)=>{const e=document.createElement(t); if(c) e.className=c; if(h!==undefined) e.textContent=h; return e;};
   function box(i,extra){ const b=el('div','box'+(extra?' '+extra:'')); b.append(name(i)); if(dates(i)) b.append(el('span','',dates(i))); return b; }
-  const RANK=['fill','nét','besnét','rebesnét'];
   function draw(c){
     const j=$('join'); j.textContent='';
     const top=el('div','top'); c.ps.forEach((p,n)=>{ if(n) top.append(el('i','','×')); top.append(box(p)); }); j.append(top);
@@ -218,9 +253,9 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
     document.querySelectorAll('#chips .chip').forEach(b=>b.setAttribute('aria-pressed', b._c===c));
   }
   let shown=10;
-  function chips(){ const box=$('chips'); box.textContent='';
+  function chips(){ const bx=$('chips'); bx.textContent='';
     couples.slice(0,shown).forEach(c=>{ const b=el('button','chip'); b._c=c; b.type='button';
-      b.append(c.ps.map(name).join(' × ')); b.append(el('small','',kin(c.dj,c.dm))); b.onclick=()=>draw(c); box.append(b); });
+      b.append(c.ps.map(name).join(' × ')); b.append(el('small','',kin(c.dj,c.dm))); b.onclick=()=>draw(c); bx.append(b); });
     $('more').hidden= shown>=couples.length; $('more').textContent="Mostra'n més ("+(couples.length-shown)+')'; }
   $('more').onclick=()=>{ shown+=30; chips(); };
   let onPair=()=>{};
@@ -229,20 +264,21 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
     if(couples.length){ $('status').hidden=true; $('chipsLabel').hidden=false; chips(); draw(couples[0]); }
     else { $('join').hidden=true; $('chips').textContent=''; $('chipsLabel').hidden=true; $('status').hidden=false; $('status').textContent='No hi ha cap avantpassat comú conegut entre '+p.na+' i '+p.nb+'.'; }
     onPair(); }
-  PAIRS.forEach(p=>{ const b=el('button','chip',p.label); b.type='button'; b._p=p; b.onclick=()=>setPair(p); $('pairs').append(b); });
+  PAIRS.forEach(p=>{ const b=el('button','chip',p.label); b.type='button'; b._p=p; b.onclick=()=>{ setPair(p); goJoin(); }; $('pairs').append(b); });
   setPair(PAIRS[0]);
 
   // facts
   const nCommon=[...J.d.keys()].filter(common).length;
   const maxGen=Math.max(...A.d.values());
   const nP=[...J.d.keys()].length-1, nM=[...M.d.keys()].length-1;
-  $('facts').innerHTML='<span><b>'+P.length.toLocaleString('ca')+'</b> persones</span><span><b>'+(maxGen+1)+'</b> generacions fins al segle XVI</span><span><b>'+nP.toLocaleString('ca')+'</b> avantpassats de ton pare</span><span><b>'+nM.toLocaleString('ca')+'</b> de ta mare</span><span><b>'+nCommon.toLocaleString('ca')+'</b> compartits per totes dues bandes</span>';
+  $('facts').innerHTML='<span><b>'+P.length.toLocaleString('ca')+'</b> persones</span><span><b>'+(maxGen+1)+'</b> generacions fins al segle XVI</span><span><b>'+nP.toLocaleString('ca')+'</b> avantpassats per part de pare</span><span><b>'+nM.toLocaleString('ca')+'</b> per part de mare</span><span><b>'+nCommon.toLocaleString('ca')+'</b> compartits per totes dues bandes</span>';
 
   // outline
   function node(i,gen,open){
     const li=el('li'); const row=el('div','row'); const ps=par(i);
-    const t=el('button','tog', ps.length?'+':''); t.type='button'; t.disabled=!ps.length; t.setAttribute('aria-label','Obre els pares de '+name(i));
-    row.append(t, el('span','gen',String(gen)), el('span','dot '+cls(i)), el('span','nm',name(i)));
+    const t=el('button','tog', ps.length?'+':''); t.type='button'; t.disabled=!ps.length; t.setAttribute('aria-label','Obre els pares de '+name(i)); if(ps.length) t.setAttribute('aria-expanded','false');
+    const nm=el('button','nm nmb',name(i)); nm.type='button'; nm.title="Mostra-la a l'arbre amb zoom"; nm.onclick=()=>{ focus(prim.get(i)); cv.scrollIntoView({block:'center',behavior:'smooth'}); };
+    row.append(t, el('span','gen',String(gen)), el('span','dot '+cls(i)), nm);
     if(dates(i)) row.append(el('span','dt',dates(i)));
     if(junc.has(i)) row.append(el('span','tag','unió'));
     li.append(row);
@@ -255,9 +291,9 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
   }
   $('tree').append(node(ALEX,1,6));
 
-  // ---- zoomable chart, vertical: Alex at the bottom, one row per generation going up. Each person is drawn once;
+  // ---- zoomable chart, vertical: the root at the bottom, one row per generation going up. Each person is drawn once;
   // when a person is reached again through another child, a curved "join" line runs to the place they already are. ----
-  const cv=$('cv'), ctx=cv.getContext('2d');
+  const cv=$('cv'), ctx=cv.getContext('2d'); cv.tabIndex=0;
   const root={i:ALEX,g:0,up:null}; const N=[root]; const prim=new Map([[ALEX,root]]); const joins=[];
   { let q=[root]; while(q.length){ const nx=[]; for(const a of q){ a.kids=[];
       for(const p of par(a.i)){ if(prim.has(p)){ joins.push({from:a,to:prim.get(p)}); continue; }
@@ -265,107 +301,201 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
   let rows=0; (function lay(n){ if(!n.kids.length){ n.y=rows++; n.span=1; return; }
     n.kids.forEach(lay); n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2; n.span=n.kids.reduce((s,k)=>s+k.span,0); })(root);
   const maxG=Math.max(...N.map(n=>n.g)); const byG=[]; N.forEach(n=>(byG[n.g]=byG[n.g]||[]).push(n));
-  const RH=54, KMAX=180; let W=0,H=0,kx=1,tx=20,ty=0,sel=null;
+  const joinsOf=new Map(); joins.forEach(j=>{ for(const n of [j.from,j.to]){ if(!joinsOf.has(n)) joinsOf.set(n,[]); joinsOf.get(n).push(j); } });
+  // a rough date for every generation: the median known birth year
+  const birth=i=>{ const m=/^\/?(?:ca )?(\d{4})/.exec(dates(i)||''); return m?+m[1]:null; };
+  const genYear=byG.map(L=>{ const ys=L.map(n=>birth(n.i)).filter(Boolean).sort((a,b)=>a-b); return ys.length>=3?ys[ys.length>>1]:null; });
+  const GEN=[CFG.you,'Pares','Avis','Besavis','Rebesavis'];
+  const RMAX=96, KMAX=180; let GUT=92, W=0,H=0,kx=1,ry=RMAX,tx=GUT,ty=0,sel=null,hov=null,showJoins=false,matches=new Set();
   // full path of a pair's closest link, as [child node, parent node] steps on both sides
   function pathOf(p){ const c=p.an.couples[0]; if(!c) return []; const out=[], seen=new Set();
     for(const side of [p.an.J,p.an.M]) for(const q of c.ps){ let x=q; while(side.via.has(x)){ const ch=side.via.get(x); const k=ch+'-'+x; if(!seen.has(k)){ seen.add(k); out.push([prim.get(ch),prim.get(x)]); } x=ch; } }
     return out; }
-  const AVIS=PAIRS.find(p=>p.na==="l'avi matern"); const avis=AVIS?pathOf(AVIS):[]; const avisTop=new Set(AVIS&&AVIS.an.couples[0]?AVIS.an.couples[0].ps:[]);
+  const AVIS=PAIRS.find(p=>p.avis); const avis=AVIS?pathOf(AVIS):[]; const avisTop=new Set(AVIS&&AVIS.an.couples[0]?AVIS.an.couples[0].ps:[]);
   const keepA=new Set(); avis.forEach(e=>{ keepA.add(e[0]); keepA.add(e[1]); });
-  let main=[]; const keep=new Set();
-  function setMain(){ keep.clear(); main=pathOf(pair); main.forEach(e=>{ keep.add(e[0]); keep.add(e[1]); }); keepA.forEach(n=>keep.add(n)); }
+  let main=[]; const keep=new Set(), keepM=new Set();
+  const topSet=new Set();
+  function setMain(){ keep.clear(); keepM.clear(); main=pathOf(pair); topSet.clear(); avisTop.forEach(i=>topSet.add(i)); (pair.an.couples[0]?pair.an.couples[0].ps:[]).forEach(i=>topSet.add(i)); main.forEach(e=>{ keepM.add(e[0]); keepM.add(e[1]); }); keepM.forEach(n=>keep.add(n)); keepA.forEach(n=>keep.add(n)); }
   setMain();
-  const kMin=()=>Math.max(0.02,(W-40)/rows);
+  const kMin=()=>Math.max(0.02,(W-GUT-30)/rows);
+  const rFit=()=>Math.min(RMAX,Math.max(22,(H-96)/(maxG+0.6)));
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const X=n=>tx+n.y*kx, Y=n=>ty-n.g*RH;
-  const labelled=n=> n.span*kx>=92 || n===sel || keep.has(n) || n.g<=3;
-  function split(i){ const w=name(i).split(' '); const a=[],b=[]; w.forEach(x=>((x.length>1&&x===x.toUpperCase()&&x!=='NN')?b:a).push(x)); return [a.join(' '),b.join(' ')]; }
-  const cut=(t,c)=>t.length>c?t.slice(0,Math.max(3,c-1))+'…':t;
+  const X=n=>tx+n.y*kx, Y=n=>ty-n.g*ry;
+  function split(s){ const w=s.split(' '); const a=[],b=[]; w.forEach(x=>((x.length>1&&x===x.toUpperCase()&&x!=='NN'&&!x.startsWith('('))?b:a).push(x)); return [a.join(' '),b.join(' ')]; }
+  const F1='13px Spectral, Georgia, serif', F2='600 12px Spectral, Georgia, serif', F3='10px "IBM Plex Sans", system-ui, sans-serif', F4='11px "IBM Plex Sans", system-ui, sans-serif';
+  const wc=new Map(); const tw=(t,f)=>{ const k=f+t; let w=wc.get(k); if(w===undefined){ ctx.font=f; w=ctx.measureText(t).width; wc.set(k,w); } return w; };
+  const cut=(t,f,max)=>{ if(tw(t,f)<=max) return t; let s=t; while(s.length>3&&tw(s+'…',f)>max) s=s.slice(0,-1); return s+'…'; };
+  let boxes=[];
   function drawChart(){
     const dpr=window.devicePixelRatio||1; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    const C={j:css('--joan'),m:css('--maria'),b:css('--both'),ink:css('--ink'),mut:css('--muted'),line:css('--line'),bg:css('--surface'),js:css('--joan-soft'),ms:css('--maria-soft'),bs:css('--both-soft')};
+    const C={j:css('--joan'),m:css('--maria'),b:css('--both'),ink:css('--ink'),mut:css('--muted'),line:css('--line'),bg:css('--surface'),page:css('--bg'),js:css('--joan-soft'),ms:css('--maria-soft'),bs:css('--both-soft'),mark:css('--mark'),marks:css('--mark-soft')};
+    const dim=matches.size>0;
+    // generation bands
+    for(let g=0;g<=maxG;g+=2){ const y=ty-g*ry; if(y<-ry||y>H+ry) continue; ctx.fillStyle=C.page; ctx.globalAlpha=0.55; ctx.fillRect(0,y-ry/2,W,ry); } ctx.globalAlpha=1;
     // tree links
-    ctx.lineWidth=1; ctx.strokeStyle=C.line; ctx.globalAlpha=1; ctx.beginPath();
-    for(const n of N){ if(!n.up) continue; const x1=X(n), x0=X(n.up); if((x1<0&&x0<0)||(x1>W&&x0>W)) continue; const y1=Y(n), y0=Y(n.up); if(y1>H+RH||y0<-RH) continue;
-      const my=y0-RH/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); }
-    ctx.stroke();
+    ctx.lineWidth=1; ctx.strokeStyle=C.line; ctx.globalAlpha=dim?0.5:1; ctx.beginPath();
+    for(const n of N){ if(!n.up) continue; const x1=X(n), x0=X(n.up); if((x1<0&&x0<0)||(x1>W&&x0>W)) continue; const y1=Y(n), y0=Y(n.up); if(y1>H+ry||y0<-ry) continue;
+      const my=y0-ry/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); }
+    ctx.stroke(); ctx.globalAlpha=1;
     // join lines
-    const curve=j=>{ const x0=X(j.from), y0=Y(j.from), x1=X(j.to), y1=Y(j.to); if((x1<0&&x0<0)||(x1>W&&x0>W)) return false;
-      ctx.moveTo(x0,y0); const lift=Math.max(RH*0.9, Math.min(140, Math.abs(x1-x0)*0.25)); ctx.bezierCurveTo(x0,y0-lift, x1,y1+lift, x1,y1+10); ctx.lineTo(x1,y1); return true; };
-    ctx.strokeStyle=C.b; ctx.lineWidth=1; ctx.globalAlpha=0.22; ctx.beginPath(); for(const j of joins) curve(j); ctx.stroke();
-    const step=e=>{ const a=e[0], b=e[1]; if(b.up===a){ const x0=X(a), y0=Y(a), x1=X(b), y1=Y(b), my=y0-RH/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); } else curve({from:a,to:b}); };
-    ctx.globalAlpha=1; ctx.lineWidth=2.5; ctx.beginPath(); for(const e of main) step(e); ctx.stroke();
-    ctx.strokeStyle=css('--mark'); ctx.lineWidth=3.5; ctx.beginPath(); for(const e of avis) step(e); ctx.stroke();
-    if(sel){ ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); for(const j of joins) if(j.to===sel||j.from===sel) curve(j); ctx.stroke(); }
-    // nodes
-    ctx.textBaseline='middle'; ctx.textAlign='center'; const lastR=[];
-    for(const n of N){ const x=X(n); if(x<-130||x>W+130) continue; const y=Y(n); if(y<-30||y>H+30) continue;
+    const curve=j=>{ const x0=X(j.from), y0=Y(j.from), x1=X(j.to), y1=Y(j.to); if((x1<0&&x0<0)||(x1>W&&x0>W)) return;
+      ctx.moveTo(x0,y0); const lift=Math.max(ry*0.9, Math.min(140, Math.abs(x1-x0)*0.25)); ctx.bezierCurveTo(x0,y0-lift, x1,y1+lift, x1,y1+10); ctx.lineTo(x1,y1); };
+    if(showJoins||kx>=26){ ctx.strokeStyle=C.b; ctx.lineWidth=1; ctx.globalAlpha=showJoins?0.2:0.28; ctx.beginPath(); for(const j of joins) curve(j); ctx.stroke(); }
+    const step=e=>{ const a=e[0], b=e[1]; if(b.up===a){ const x0=X(a), y0=Y(a), x1=X(b), y1=Y(b), my=y0-ry/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); } else curve({from:a,to:b}); };
+    ctx.lineJoin='round';
+    ctx.globalAlpha=1; ctx.strokeStyle=C.b; ctx.lineWidth=2.5; ctx.beginPath(); for(const e of main) step(e); ctx.stroke();
+    ctx.strokeStyle=C.mark; ctx.lineWidth=3.5; ctx.beginPath(); for(const e of avis) step(e); ctx.stroke();
+    // the selected person: their line down to the root, and every other branch that reaches them
+    const onSel=new Set();
+    if(sel){ ctx.strokeStyle=C.ink; ctx.lineWidth=2; ctx.beginPath(); let x=sel; onSel.add(x); while(x.up){ step([x.up,x]); x=x.up; onSel.add(x); }
+      for(const j of (joinsOf.get(sel)||[])) curve(j); ctx.stroke(); }
+    if(hov&&hov!==sel&&joinsOf.has(hov)){ ctx.strokeStyle=C.mut; ctx.lineWidth=1.5; ctx.beginPath(); for(const j of joinsOf.get(hov)) curve(j); ctx.stroke(); }
+    // nodes: decide who gets a name box. The most important first; a box that would cover another becomes a dot.
+    ctx.textBaseline='middle'; ctx.textAlign='center';
+    const vis=[], cand=[];
+    for(const n of N){ const x=X(n); if(x<-110||x>W+110) continue; const y=Y(n); if(y<-50||y>H+30) continue; vis.push(n);
+      const pr= n===sel?6: topSet.has(n.i)?5.5: keep.has(n)?5: n===hov?4.5: onSel.has(n)?4: matches.has(n)?3: n.g<=3?2: (n.span*kx>=96&&ry>=40)?1:0;
+      if(pr) cand.push([pr,n]); }
+    cand.sort((a,b)=>b[0]-a[0]||b[1].span-a[1].span||a[1].y-b[1].y);
+    const placed=[]; boxes=[]; const boxed=new Set();
+    for(const [pr,n] of cand){ const x=X(n), y=Y(n); const [a,b]=split(name(n.i)); const maxw=pr>=3?170:Math.max(70,Math.min(170,n.span*kx-8));
+      const t1=cut(a||b,a?F1:F2,maxw), t2=a?cut(b,F2,maxw):''; const d=(ry>=94&&(kx>=40||pr>=4))?dates(n.i):'';
+      const w=Math.max(tw(t1,a?F1:F2),t2?tw(t2,F2):0,d?tw(d,F3):0)+12, h=(1+(t2?1:0)+(d?1:0))*13+8;
+      const L=placed[n.g]||(placed[n.g]=[]); let lvl=-1;
+      for(const k of (ry>=72?[0,1]:[0])){ if(!L.some(q=>q.k===k&&x-w/2<q.x1+3&&x+w/2>q.x0-3)){ lvl=k; break; } }
+      if(lvl<0) continue;
+      const yc=y-lvl*ry/2; L.push({k:lvl,x0:x-w/2,x1:x+w/2}); boxed.add(n); boxes.push({n,pr,x,yc,w,h,t1,t2,d,two:!!a}); }
+    for(const n of vis){ if(boxed.has(n)) continue; const x=X(n), y=Y(n); const both=common(n.i), cj=J.d.has(n.i), cm=M.d.has(n.i); const col= both?C.b:(cj?C.j:(cm?C.m:C.mut));
+      const hi= n===sel||n===hov||keep.has(n)||matches.has(n); const r=hi?4.5:Math.min(3.5,Math.max(1.2,kx/3));
+      ctx.globalAlpha=(dim&&!hi)?0.25:1; ctx.beginPath(); ctx.arc(x,y,r,0,6.3); ctx.fillStyle=col; ctx.fill();
+      if(hi){ ctx.lineWidth=2; ctx.strokeStyle= n===sel?C.ink: keepA.has(n)?C.mark: matches.has(n)?C.ink:col; ctx.beginPath(); ctx.arc(x,y,r+2.5,0,6.3); ctx.stroke(); } }
+    ctx.globalAlpha=1;
+    for(let q=boxes.length-1;q>=0;q--){ const B=boxes[q], n=B.n, x=B.x, y0=B.yc, w=B.w, h=B.h;
       const both=common(n.i), cj=J.d.has(n.i), cm=M.d.has(n.i); const col= both?C.b:(cj?C.j:(cm?C.m:C.mut)); const soft= both?C.bs:(cj?C.js:(cm?C.ms:C.bg));
-      if(!labelled(n)){ const r=Math.min(3.5,Math.max(1.2,kx/3)); ctx.beginPath(); ctx.arc(x,y,r,0,6.3); ctx.fillStyle=col; ctx.fill(); continue; }
-      const room=Math.max(n.span*kx,(n===sel||keep.has(n)||n.g<=3)?150:0); const chars=Math.floor(Math.min(room,170)/6.6);
-      const [a,b]=split(n.i); const t1=cut(a||b,chars), t2=a?cut(b,chars):''; const d=(kx>=40||n===sel)?dates(n.i):'';
-      ctx.font='13px Spectral, Georgia, serif'; let w=Math.max(ctx.measureText(t1).width,ctx.measureText(t2).width)+12; const lines=1+(t2?1:0)+(d?1:0); const h=lines*13+8; let y0=y; if(x-w/2<(lastR[n.g]??-1e9)) y0=y-h-3; else lastR[n.g]=x+w/2+2;
-      const onA=keepA.has(n); ctx.fillStyle=avisTop.has(n.i)?css('--mark-soft'):soft; ctx.strokeStyle=onA?css('--mark'):col; ctx.lineWidth=onA?2.5:((n===sel||junc.has(n.i))?2:1); ctx.beginPath(); ctx.rect(x-w/2,y0-h/2,w,h); ctx.fill(); ctx.stroke();
-      let yy=y0-h/2+4+6.5; ctx.fillStyle=C.ink; ctx.fillText(t1,x,yy); if(t2){ yy+=13; ctx.font='600 12px Spectral, Georgia, serif'; ctx.fillText(t2,x,yy); }
-      if(d){ yy+=13; ctx.font='10px "IBM Plex Sans", sans-serif'; ctx.fillStyle=C.mut; ctx.fillText(d,x,yy); }
-    }
-    // brothers and sisters of the root: drawn beside it, hanging from the same parents
-    sibR=[]; { const cnt=new Map(); ctx.textAlign='center';
-      SIBS.forEach(sb=>{ const n=prim.get(sb.of); if(!n) return; const k=(cnt.get(sb.of)||0)+1; cnt.set(sb.of,k);
-        const x0=X(n), y=Y(n), my=y-RH/2; ctx.font='13px Spectral, Georgia, serif';
-        const w=sb.nm.split(' '); const up=x=>x.length>1&&x===x.toUpperCase()&&!x.startsWith('('); const t1=w.filter(x=>!up(x)).join(' '), t2=w.filter(up).join(' '); const bw=Math.max(ctx.measureText(t1).width,ctx.measureText(t2).width)+12, h=34; const x=x0+sb.side*(22+k*128);
+      const onA=keepA.has(n), onM=keepM.has(n); ctx.globalAlpha=(dim&&!matches.has(n)&&n!==sel&&B.pr<4)?0.45:1;
+      if(B.yc!==Y(n)){ ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,Y(n)); ctx.lineTo(x,y0+h/2); ctx.stroke(); }
+      ctx.fillStyle=avisTop.has(n.i)?C.marks:soft; ctx.strokeStyle= n===sel?C.ink: onA?C.mark:col; ctx.lineWidth= n===sel?2.5: onA?2.5: (onM||junc.has(n.i)||n===hov)?2:1;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-w/2,y0-h/2,w,h,4); else ctx.rect(x-w/2,y0-h/2,w,h); ctx.fill(); ctx.stroke();
+      if(matches.has(n)){ ctx.strokeStyle=C.ink; ctx.lineWidth=1; ctx.setLineDash([3,2]); ctx.strokeRect(x-w/2-3,y0-h/2-3,w+6,h+6); ctx.setLineDash([]); }
+      let yy=y0-h/2+4+6.5; ctx.fillStyle=C.ink; ctx.font=B.two?F1:F2; ctx.fillText(B.t1,x,yy); if(B.t2){ yy+=13; ctx.font=F2; ctx.fillText(B.t2,x,yy); }
+      if(B.d){ yy+=13; ctx.font=F3; ctx.fillStyle=C.mut; ctx.fillText(B.d,x,yy); } }
+    ctx.globalAlpha=1;
+    // brothers and sisters: drawn beside the person, hanging from the same parents
+    sibR=[]; { const cnt=new Map();
+      CFG.sibs.forEach(sb=>{ const n=prim.get(sb.of); if(!n) return; const k=(cnt.get(sb.of)||0)+1; cnt.set(sb.of,k);
+        const x0=X(n), y=Y(n), my=y-ry/2; const [t1,t2]=split(sb.nm); const bw=Math.max(tw(t1,F1),tw(t2,F2))+12, h=34; const x=x0+sb.side*(22+k*128);
+        if(x<-100||x>W+100) return;
         ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,my); ctx.lineTo(x,my); ctx.lineTo(x,y); ctx.stroke();
-        ctx.fillStyle=C.bg; ctx.strokeStyle=C.mut; ctx.beginPath(); ctx.rect(x-bw/2,y-h/2,bw,h); ctx.fill(); ctx.stroke();
-        ctx.fillStyle=C.ink; ctx.font='13px Spectral, Georgia, serif'; ctx.fillText(t1,x,y-6.5); ctx.font='600 12px Spectral, Georgia, serif'; ctx.fillText(t2,x,y+6.5);
+        ctx.fillStyle=C.bg; ctx.strokeStyle=C.mut; ctx.setLineDash([4,3]); ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-bw/2,y-h/2,bw,h,4); else ctx.rect(x-bw/2,y-h/2,bw,h); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle=C.ink; ctx.font=F1; ctx.fillText(t1,x,y-6.5); ctx.font=F2; ctx.fillText(t2,x,y+6.5);
         sibR.push({sb,x0:x-bw/2,x1:x+bw/2,y0:y-h/2,y1:y+h/2}); }); }
+    // tooltip for a dot under the pointer
+    if(hov&&!boxed.has(hov)){ const t=name(hov.i)+(dates(hov.i)?'  '+dates(hov.i):''); const w=tw(t,F4)+14; let x=Math.min(W-w/2-4,Math.max(GUT+w/2,X(hov))), y=Y(hov)-20;
+      ctx.fillStyle=C.ink; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-w/2,y-11,w,22,4); else ctx.rect(x-w/2,y-11,w,22); ctx.fill(); ctx.fillStyle=C.bg; ctx.font=F4; ctx.fillText(t,x,y); }
+    // generation scale on the left
     ctx.textAlign='left';
+    if(ry>=20){ const g0=Math.max(0,Math.floor((ty-H)/ry)), g1=Math.min(maxG,Math.ceil((ty+10)/ry)); ctx.fillStyle=C.bg; ctx.fillRect(0,0,GUT-10,H); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(GUT-10.5,0); ctx.lineTo(GUT-10.5,H); ctx.stroke();
+      for(let g=g0;g<=g1;g++){ const y=ty-g*ry; if(y<14||y>H-4) continue; const two=ry>=34&&genYear[g];
+        ctx.font=F4; ctx.fillStyle=C.ink; ctx.fillText(GEN[g]||((W<600?'Gen. ':'Generació ')+(g+1)),8,two?y-6:y);
+        if(two){ ctx.font=F3; ctx.fillStyle=C.mut; ctx.fillText('cap a '+genYear[g],8,y+7); } } }
   }
-  const SIBS=[]; let sibR=[];
+  let sibR=[];
   let raf=0; const redraw=()=>{ if(!raf) raf=requestAnimationFrame(()=>{raf=0; drawChart();}); };
-  function zoomAt(px,f){ const nk=Math.min(KMAX,Math.max(kMin(),kx*f)); tx=px-(px-tx)*nk/kx; kx=nk; redraw(); }
-  function fit(){ kx=kMin(); tx=20; ty=H-34; redraw(); }
-  function frame(x0,x1,g,s){ const span=Math.max(1,Math.abs(x1-x0)); kx=Math.min(KMAX,Math.max(kMin(),W*0.72/span)); tx=W/2-(x0+x1)/2*kx;
-    ty=((g+1.5)*RH<H)? H-34 : H*0.45+g*RH; sel=s||sel; if(s) show(s); redraw(); }
-  function focus(n){ if(!n) return; frame(n.y-n.span/2,n.y+n.span/2,n.g,n); }
-  function show(n){ const I=$('info'); I.textContent=''; const h=el('div'); h.append(el('span','dot '+cls(n.i)), el('b','',name(n.i)), ' ', el('span','dt',dates(n.i))); if(junc.has(n.i)) h.append(' ', el('span','tag','unió')); I.append(h);
-    const line=[]; let x=n; while(x.up){ x=x.up; line.push(name(x.i)); }
-    const extra=joins.filter(j=>j.to===n).map(j=>name(j.from.i));
-    I.append(el('div','path','Generació '+(n.g+1)+(line.length?' · baixa per '+line.join(' → '):'')));
-    if(extra.length) I.append(el('div','path','També hi arriba una altra branca per: '+extra.join(', ')+' (línies negres).')); }
-  function hit(px,py){ const g=Math.round((ty-py)/RH); const L=byG[g]; if(!L) return null; let best=null,bd=1e9;
-    for(const n of L){ const d=Math.abs(X(n)-px); const lim=labelled(n)?60:7; if(d<lim&&d<bd){ bd=d; best=n; } } return best; }
-  function size(){ const r=cv.getBoundingClientRect(); const dpr=window.devicePixelRatio||1; const first=!W; W=r.width; H=r.height; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(first) fit(); else redraw(); }
-  function goPath(E){ if(!E.length){ fit(); return; } const xs=[]; E.forEach(e=>xs.push(e[0].y,e[1].y)); frame(Math.min(...xs)-2,Math.max(...xs)+2,Math.max(...E.map(e=>e[1].g)),null); }
-  function goJoin(){ goPath(main); }
+  let anim=0; const stop=()=>{ if(anim){ cancelAnimationFrame(anim); anim=0; } };
+  function go(t){ stop(); const s={kx,ry,tx,ty}, t0=performance.now(); const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // interpolate the zoom in log space around the centre of the view, so the move looks like one glide
+    const cx=W/2, r0=(cx-s.tx)/s.kx, r1=(cx-t.tx)/t.kx, gy0=(s.ty-H/2)/s.ry, gy1=(t.ty-H/2)/t.ry;
+    const tick=now=>{ let u=still?1:Math.min(1,(now-t0)/420); const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      kx=Math.exp(Math.log(s.kx)+(Math.log(t.kx)-Math.log(s.kx))*e); ry=s.ry+(t.ry-s.ry)*e; tx=cx-(r0+(r1-r0)*e)*kx; ty=H/2+(gy0+(gy1-gy0)*e)*ry;
+      if(u<1){ drawChart(); anim=requestAnimationFrame(tick); } else { kx=t.kx; ry=t.ry; tx=t.tx; ty=t.ty; anim=0; drawChart(); } };
+    anim=requestAnimationFrame(tick); }
+  // never let the tree be dragged completely out of sight
+  function clampView(){ tx=Math.min(W-120, Math.max(GUT+120-rows*kx, tx)); ty=Math.min(H-60+maxG*ry, Math.max(60, ty)); }
+  function zoomAt(px,py,f){ stop(); const nk=Math.min(KMAX,Math.max(kMin(),kx*f)); const rf=nk/kx; const nr=Math.min(RMAX,Math.max(rFit(),ry*Math.pow(rf,0.55)));
+    tx=px-(px-tx)*nk/kx; ty=py+(ty-py)*nr/ry; kx=nk; ry=nr; clampView(); redraw(); }
+  function fit(){ go({kx:kMin(),ry:rFit(),tx:GUT,ty:H-46}); }
+  function home(a){ const r=Math.min(RMAX,Math.max(rFit(),(H-120)/8.4)); const pm=Math.abs(prim.get(MARE).y-prim.get(PARE).y)||rows/2; const k=Math.max(kMin(),Math.min(1100/rows,(W-GUT)*0.72/pm)); const t={kx:k,ry:r,tx:k>kMin()?(W+GUT)/2-root.y*k:GUT,ty:H-64}; if(a) go(t); else { kx=t.kx; ry=t.ry; tx=t.tx; ty=t.ty; redraw(); } }
+  function frame(x0,x1,g,s,minGap){ const span=Math.max(1,Math.abs(x1-x0)); let k=Math.min(KMAX,Math.max(kMin(),(W-GUT)*0.8/span)); 
+    const r= (g+1.2)*RMAX<=H-60 ? RMAX : Math.max(rFit(),Math.min(RMAX,(H-120)/(g+0.7)));
+    const t={kx:k,ry:r,tx:(W+GUT)/2-(x0+x1)/2*k, ty: (g+1.2)*r<=H-60 ? H-70 : Math.max(H-70, H*0.42+g*r) };
+    if(s){ sel=s; show(s); } go(t); }
+  function focus(n){ if(!n) return; const half=Math.max(n.span/2, 3); frame(n.y-half,n.y+half,n.g,n); }
+  function goPath(E){ if(!E.length){ fit(); return; } const xs=[]; let gap=1e9; const per=new Map(); E.forEach(e=>{ for(const n of e){ xs.push(n.y); if(!per.has(n.g)) per.set(n.g,new Set()); per.get(n.g).add(n.y); } });
+    per.forEach(S=>{ const a=[...S].sort((p,q)=>p-q); for(let i=1;i<a.length;i++) gap=Math.min(gap,a[i]-a[i-1]); });
+    frame(Math.min(...xs)-2,Math.max(...xs)+2,Math.max(...E.map(e=>e[1].g)),null,gap<1e9?gap:0); }
+  function goJoin(){ if(W) goPath(main); }
+  // details card
+  const GT=['','pare o mare','avi o àvia','besavi o besàvia','rebesavi o rebesàvia'];
+  function pbtn(i,lbl){ const b=el('button','pb'); b.type='button'; b.append(el('span','dot '+cls(i)), lbl||name(i)); if(!lbl&&dates(i)) b.append(el('span','dt',' '+dates(i))); b.onclick=()=>focus(prim.get(i)); return b; }
+  function show(n){ const I=$('info'); I.hidden=false; I.textContent=''; I.classList.add('card');
+    const x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Tanca'); x.onclick=()=>{ sel=null; I.textContent=''; I.classList.remove('card'); I.append(HINT); redraw(); }; I.append(x);
+    const h=el('div','hd'); h.append(el('span','dot '+cls(n.i)), el('b','',name(n.i)), ' ', el('span','dt',dates(n.i))); if(junc.has(n.i)) h.append(' ', el('span','tag','unió')); I.append(h);
+    const bits=[]; if(n.g) bits.push(GT[n.g]||('generació '+(n.g+1))); const st=sideText(n.i); if(st) bits.push(st);
+    const times=(joinsOf.get(n)||[]).filter(j=>j.to===n).length+1; if(times>1) bits.push('hi arriben '+times+' branques');
+    if(bits.length) I.append(el('div','path',bits.join(' · ').replace(/^./,c=>c.toUpperCase())));
+    const row=(lbl,ids)=>{ if(!ids.length) return; const r=el('div','rel'); r.append(el('span','rl',lbl)); ids.forEach(i=>r.append(pbtn(i))); I.append(r); };
+    const ps=par(n.i); row(ps.length>1?'Pares':'Pare o mare',ps); if(!ps.length&&n.g>0) I.append(el('div','path','No se li coneixen els pares: aquí s\'acaba la constància.'));
+    const ks=kidsOf.get(n.i)||[]; const sp=[...new Set(ks.flatMap(k=>par(k)).filter(q=>q!==n.i))];
+    row(sp.length>1?'Parelles':'Parella',sp); row(ks.length>1?'Fills (a l\'arbre)':'Fill o filla (a l\'arbre)',ks);
+    const line=[]; let y=n; while(y.up){ y=y.up; line.push(name(y.i)); }
+    if(line.length>1) I.append(el('div','path','Baixa per '+line.join(' → '))); }
+  const HINT=document.createTextNode($('info').textContent);
+  function hit(px,py){ for(const B of boxes){ if(px>=B.x-B.w/2&&px<=B.x+B.w/2&&py>=B.yc-B.h/2&&py<=B.yc+B.h/2) return B.n; }
+    const g=Math.round((ty-py)/ry); const L=byG[g]; if(!L||Math.abs(ty-g*ry-py)>10) return null; let best=null,bd=9; const bx=new Set(boxes.map(b=>b.n));
+    for(const n of L){ if(bx.has(n)) continue; const d=Math.abs(X(n)-px); if(d<bd){ bd=d; best=n; } } return best; }
+  function size(){ const r=cv.getBoundingClientRect(); if(!r.width||!r.height) return; const dpr=window.devicePixelRatio||1; const first=!W; W=r.width; H=r.height; GUT=W<600?60:92; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(first) home(false); else { kx=Math.max(kMin(),kx); ry=Math.max(rFit(),ry); redraw(); } }
   new ResizeObserver(size).observe(cv);
-  cv.addEventListener('wheel',e=>{ e.preventDefault(); const r=cv.getBoundingClientRect(); zoomAt(e.clientX-r.left,Math.exp(-e.deltaY*0.0022)); },{passive:false});
+  const loc=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const [x,y]=loc(e); const d=e.deltaMode===1?e.deltaY*33:e.deltaY; zoomAt(x,y,Math.exp(-Math.max(-240,Math.min(240,d))*0.0022)); },{passive:false});
   const pts=new Map(); let moved=0, pd=0;
-  cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; pd=0; });
-  cv.addEventListener('pointermove',e=>{ const p=pts.get(e.pointerId); if(!p) return; const dx=e.clientX-p[0], dy=e.clientY-p[1]; const r=cv.getBoundingClientRect();
-    if(pts.size===1){ tx+=dx; ty+=dy; moved+=Math.abs(dx)+Math.abs(dy); p[0]=e.clientX; p[1]=e.clientY; redraw(); }
-    else if(pts.size===2){ p[0]=e.clientX; p[1]=e.clientY; const [a,b]=[...pts.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pd) zoomAt((a[0]+b[0])/2-r.left,d/pd); pd=d; moved=99; } });
+  cv.addEventListener('pointerdown',e=>{ stop(); const I=$('info'); if(!I.classList.contains('card')&&document.querySelector('.app')) I.hidden=true; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; pd=0; });
+  cv.addEventListener('pointermove',e=>{ const p=pts.get(e.pointerId);
+    if(!p){ if(e.pointerType==='mouse'){ const [x,y]=loc(e); const s=sibR.some(q=>x>=q.x0&&x<=q.x1&&y>=q.y0&&y<=q.y1); const n=s?null:hit(x,y); cv.style.cursor=(n||s)?'pointer':''; if(n!==hov){ hov=n; redraw(); } } return; }
+    const dx=e.clientX-p[0], dy=e.clientY-p[1]; const r=cv.getBoundingClientRect();
+    if(pts.size===1){ tx+=dx; ty+=dy; moved+=Math.abs(dx)+Math.abs(dy); p[0]=e.clientX; p[1]=e.clientY; clampView(); redraw(); }
+    else if(pts.size===2){ p[0]=e.clientX; p[1]=e.clientY; const [a,b]=[...pts.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pd) zoomAt((a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,d/pd); pd=d; moved=99; } });
+  cv.addEventListener('pointerleave',()=>{ if(hov){ hov=null; redraw(); } });
+  let lastTap=0;
   const up=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pd=0;
-    if(e.type==='pointerup'&&moved<5){ const r=cv.getBoundingClientRect(); const sx=e.clientX-r.left, sy=e.clientY-r.top; const sb=sibR.find(q=>sx>=q.x0&&sx<=q.x1&&sy>=q.y0&&sy<=q.y1); if(sb){ const I=$('info'); I.textContent=''; I.append(el('b','',sb.sb.nm)); I.append(el('div','path',sb.sb.desc)); return; }
-      const n=hit(e.clientX-r.left,e.clientY-r.top); if(n){ sel=n; show(n); redraw(); } } };
+    if(e.type==='pointerup'&&moved<5){ const [sx,sy]=loc(e); const sb=sibR.find(q=>sx>=q.x0&&sx<=q.x1&&sy>=q.y0&&sy<=q.y1);
+      if(sb){ const I=$('info'); I.hidden=false; I.textContent=''; I.classList.add('card'); I.append(el('div','hd')).append(el('b','',sb.sb.nm)); I.append(el('div','path',sb.sb.desc)); return; }
+      const n=hit(sx,sy); const now=performance.now(); const dbl=now-lastTap<320; lastTap=now;
+      if(n){ if(dbl) focus(n); else { sel=n; show(n); redraw(); } } else if(dbl) zoomAt(sx,sy,2.2); } };
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
-  $('zin').onclick=()=>zoomAt(W/2,1.6); $('zout').onclick=()=>zoomAt(W/2,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=goJoin;
+  cv.addEventListener('keydown',e=>{ const k=e.key; let used=true;
+    if(k==='+'||k==='=') zoomAt(W/2,H/2,1.5); else if(k==='-'||k==='_') zoomAt(W/2,H/2,1/1.5); else if(k==='0') fit();
+    else if(k==='ArrowLeft'){ tx+=80; } else if(k==='ArrowRight'){ tx-=80; } else if(k==='ArrowUp'){ if(sel&&e.shiftKey){ const p=par(sel.i)[0]; if(p!==undefined) focus(prim.get(p)); } else ty+=60; } else if(k==='ArrowDown'){ if(sel&&e.shiftKey&&sel.up) focus(sel.up); else ty-=60; }
+    else if(k==='Escape'){ sel=null; const I=$('info'); I.textContent=''; I.classList.remove('card'); I.append(HINT); } else used=false;
+    if(used){ e.preventDefault(); stop(); clampView(); redraw(); } });
+  $('zin').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1.6); $('zout').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=goJoin;
   $('zavis').onclick=()=>goPath(avis); $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
+  if($('zhome')) $('zhome').onclick=()=>home(true);
+  if($('zlines')) $('zlines').onclick=()=>{ showJoins=!showJoins; $('zlines').setAttribute('aria-pressed',String(showJoins)); redraw(); };
   onPair=()=>{ setMain(); if(W) redraw(); };
   if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
   new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(redraw);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ wc.clear(); redraw(); });
 
-  // search
+  // search: every match is ringed in the chart; the list shows the closest ones first
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const idx=P.map(p=>norm(p[0]));
-  $('q').addEventListener('input',e=>{ const q=norm(e.target.value.trim()); const R=$('results'); R.textContent=''; if(q.length<3) return;
-    const terms=q.split(/\s+/); const hits=[]; for(let i=0;i<P.length&&hits.length<25;i++) if(terms.every(t=>idx[i].includes(t))) hits.push(i);
+  const idx=P.map(p=>norm(p[0]+' '+p[1]));
+  const Q=$('q'), R=$('results'); let hits=[];
+  function pick(i){ focus(prim.get(i)); R.textContent=''; if(!document.querySelector('.app')) cv.scrollIntoView({block:'center',behavior:'smooth'}); }
+  function search(){ const q=norm(Q.value.trim()); R.textContent=''; hits=[]; matches=new Set();
+    if(q.length<3){ redraw(); return; }
+    const terms=q.split(/\s+/); for(let i=0;i<P.length;i++) if(terms.every(t=>idx[i].includes(t))) hits.push(i);
+    hits.sort((a,b)=>A.d.get(a)-A.d.get(b)||name(a).localeCompare(name(b),'ca'));
+    hits.forEach(i=>{ const n=prim.get(i); if(n) matches.add(n); }); redraw();
     if(!hits.length){ R.append(el('div','res','Cap persona amb aquest nom a l\'arbre.')); return; }
-    hits.sort((a,b)=>A.d.get(a)-A.d.get(b));
-    hits.forEach(i=>{ const r=el('div','res'); const h=el('div'); h.append(el('span','dot '+cls(i)), el('b','',name(i)), ' ', el('span','dt',dates(i))); r.append(h);
-      const path=chain(A,i).map(name).join(' → '); r.append(el('div','path','Generació '+(A.d.get(i)+1)+(path?' · '+path:''))); r.title='Mostra-la a l\'arbre amb zoom'; r.onclick=()=>{ focus(prim.get(i)); cv.scrollIntoView({block:'center',behavior:'smooth'}); }; R.append(r); });
-  });
+    const head=el('div','res cnt', hits.length===1?'1 persona, marcada a l\'arbre':hits.length.toLocaleString('ca')+' persones, marcades a l\'arbre'+(hits.length>30?' (aquí les 30 més properes)':''));
+    const all=el('button','link','Mostra tot l\'arbre'); all.type='button'; all.onclick=()=>{ R.textContent=''; fit(); }; head.append(' ', all); R.append(head);
+    hits.slice(0,30).forEach(i=>{ const r=el('button','res'); r.type='button'; const h=el('div'); h.append(el('span','dot '+cls(i)), el('b','',name(i)), ' ', el('span','dt',dates(i))); r.append(h);
+      const path=chain(A,i).map(name).join(' → '); r.append(el('div','path','Generació '+(A.d.get(i)+1)+(path?' · '+path:''))); r.onclick=()=>pick(i); R.append(r); }); }
+  Q.addEventListener('input',search);
+  Q.addEventListener('keydown',e=>{ if(e.key==='Enter'&&hits.length){ e.preventDefault(); pick(hits[0]); } else if(e.key==='Escape'){ Q.value=''; search(); } });
+  Q.addEventListener('focus',()=>{ if(Q.value.trim().length>=3&&!R.childElementCount) search(); });
 })();
+
 </script>
 
 </body>
