@@ -340,7 +340,8 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   // opening someone's brothers and sisters pushes everything on either side of that person apart, so the boxes never overlap
   let gapY=0,gapL=0,gapR=0,gapSel=null,gapA=0;
-  let gapLo=0,gapHi=0; const X=n=>tx+n.y*kx+(n.y>gapHi?gapR:(n.y<gapLo?-gapL:0)), Y=n=>ty-n.g*ry;   // the person's own ancestors (inside its span) stay put
+  let gapLo=0,gapHi=0; const rootOff=(()=>{ let l=0,r=0; (CFG.sibs||[]).forEach(sb=>{ if(sb.of===ALEX){ if(sb.side<0) l++; else r++; } }); return ((l?22+l*128:0)-(r?22+r*128:0))/2; })();   // the root and its own siblings sit centred together under the parents
+  const X=n=>tx+n.y*kx+(n===root?rootOff:0)+(n.y>gapHi?gapR:(n.y<gapLo?-gapL:0)), Y=n=>ty-n.g*ry;   // the person's own ancestors (inside its span) stay put
   function gapNeed(n){ if(!n||n.i===0) return [0,0]; let l=0,r=0; (CFG.sibs||[]).forEach(sb=>{ if(sb.of===n.i){ if(sb.side<0) l++; else r++; } });
     if(n.g<=6){ const G=(CFG.germans||{})[n.i]||[], p=Math.min((CFG.gpos||{})[n.i]||0,G.length); l+=p; r+=G.length-p; }   // older ones to the left, younger to the right
     const w=k=>k?22+k*128+70:0; return [w(l),w(r)]; }
@@ -418,7 +419,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
         const x0=X(n), y=Y(n), my=y-ry/2; let [t1,t2]=split(sb.nm); if(sb.ger){ const w=sb.nm.split(' '); const c=w.length>3?2:Math.min(2,w.length-1); t2=w.splice(w.length-c,c).join(' '); t1=w.join(' '); } const bw=Math.max(tw(t1,F1),tw(t2,F2))+12, h=sb.plain?22:(sb.d?46:34); const x=x0+sb.side*(22+k*128);
         if(x<-100||x>W+100) return;
         ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,my); ctx.lineTo(x,my); ctx.lineTo(x,y); ctx.stroke();
-        ctx.fillStyle=C.bg; ctx.strokeStyle=C.mut; ctx.setLineDash(sb.plain?[]:[4,3]); ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-bw/2,y-h/2,bw,h,4); else ctx.rect(x-bw/2,y-h/2,bw,h); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle=C.bg; ctx.strokeStyle=C.mut; ctx.setLineDash(sb.plain||sb.of===ALEX?[]:[4,3]); ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-bw/2,y-h/2,bw,h,4); else ctx.rect(x-bw/2,y-h/2,bw,h); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle=C.ink; ctx.font=F1; if(sb.plain) ctx.fillText(sb.nm,x,y); else { const o=sb.d?6.5:0; ctx.fillText(t1,x,y-6.5-o); ctx.font=F2; ctx.fillText(t2,x,y+6.5-o); if(sb.d){ ctx.font=F3; ctx.fillStyle=C.mut; ctx.fillText(sb.d,x,y+13); } }
         sibR.push({sb,x0:x-bw/2,x1:x+bw/2,y0:y-h/2,y1:y+h/2}); }); }
     // tooltip for a dot under the pointer
