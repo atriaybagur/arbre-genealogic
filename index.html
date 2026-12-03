@@ -87,6 +87,7 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
 .res{font-size:.86rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere}
 .res b{font-family:var(--display);font-size:1rem;font-weight:600}
 .res .path{color:var(--muted);font-size:.8rem;margin-top:2px}
+.note{color:var(--ink,inherit);border-left:2px solid currentColor;padding-left:8px;margin:6px 0;opacity:.85}
 .src{font-size:.8rem;color:var(--muted)}
 #status{color:var(--muted)}
 
@@ -430,6 +431,7 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
     const bits=[]; if(n.g) bits.push(GT[n.g]||('generació '+(n.g+1))); const st=sideText(n.i); if(st) bits.push(st);
     const times=(joinsOf.get(n)||[]).filter(j=>j.to===n).length+1; if(times>1) bits.push('hi arriben '+times+' branques');
     if(bits.length) I.append(el('div','path',bits.join(' · ').replace(/^./,c=>c.toUpperCase())));
+    if(P[n.i][4]) I.append(el('div','path note',P[n.i][4]));
     const row=(lbl,ids)=>{ if(!ids.length) return; const r=el('div','rel'); r.append(el('span','rl',lbl)); ids.forEach(i=>r.append(pbtn(i))); I.append(r); };
     const ps=par(n.i); row(ps.length>1?'Pares':'Pare o mare',ps); if(!ps.length&&n.g>0) I.append(el('div','path','No se li coneixen els pares: aquí s\'acaba la constància.'));
     const ks=kidsOf.get(n.i)||[]; const sp=[...new Set(ks.flatMap(k=>par(k)).filter(q=>q!==n.i))];
