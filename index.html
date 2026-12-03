@@ -172,7 +172,7 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
 .info:not(.card){display:none}
 .facts{margin:6px 0;font-size:.86rem}
 .facts .fr{display:flex;gap:6px;align-items:baseline;margin:3px 0}
-.facts .fs{flex:0 0 1.1em;text-align:center;font-family:var(--display,serif);font-weight:600}
+.facts .fs{flex:0 0 1.2em;text-align:center;font-size:1.1rem;line-height:1;font-weight:600}
 .facts .ft{flex:1;min-width:0;overflow-wrap:anywhere}
 .facts .fsrc{display:block;color:var(--muted);font-size:.78rem}
 .facts .fh{margin:8px 0 2px;color:var(--muted);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
@@ -462,7 +462,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
       if(u<1){ drawChart(); anim=requestAnimationFrame(tick); } else { kx=t.kx; ry=t.ry; tx=t.tx; ty=t.ty; anim=0; drawChart(); } };
     anim=requestAnimationFrame(tick); }
   // never let the tree be dragged completely out of sight
-  function clampView(){ tx=Math.min(W-120, Math.max(GUT+120-rows*kx, tx)); ty=Math.min(H-60+maxG*ry, Math.max(60, ty)); }
+  function clampView(){ tx=Math.min(W-120+gapL, Math.max(GUT+120-rows*kx-gapR, tx));  ty=Math.min(H-60+maxG*ry, Math.max(60, ty)); }
   function zoomAt(px,py,f){ stop(); const nk=Math.min(KMAX,Math.max(kMin(),kx*f)); const rf=nk/kx; const nr=Math.min(RMAX,Math.max(rFit(),ry*Math.pow(rf,0.55)));
     tx=px-(px-tx)*nk/kx; ty=py+(ty-py)*nr/ry; kx=nk; ry=nr; clampView(); redraw(); }
   function fit(){ go({kx:kMin(),ry:rFit(),tx:GUT,ty:H-46}); }
