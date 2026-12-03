@@ -482,16 +482,18 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   // a note is lines: "* " birth, "⚭ " marriage, "† " death, "– " another fact, "• " a document; " | " separates the fact from its source
   const fdate=x=>{ x=x.trim(); const m=x.match(/^(\d{4})\.\.(\d{4})$/); if(m) return 'entre '+m[1]+' i '+m[2]; if(/^ca /.test(x)) return 'cap al '+x.slice(3); if(x[0]==='/') return 'abans de '+x.slice(1); if(x.slice(-1)==='/') return 'després de '+x.slice(0,-1); return x; };
   const SRCG='arbre aguasch de Geneanet';
+  // text with its web addresses turned into short links
+  function link(e,t){ t.split(/(https?:\/\/[^\s),;]+)/).forEach((p,i)=>{ if(i%2){ const l=el('a','',/geneanet\.org\/cemetery/.test(p)?'foto '+p.split('/').pop():p.replace(/^https?:\/\//,'')); l.href=p; l.target='_blank'; l.rel='noopener'; e.append(l); } else if(p) e.append(p); }); }
   function rich(t,d){ const b=el('div','facts'); let docs=false; let L=t?t.split('\n'):[];
     if(d){ let bi='',de=''; if(d[0]==='†') de=d.slice(1); else { const k=d.indexOf('-'); bi=k<0?d:d.slice(0,k); de=k<0?'':d.slice(k+1); }
       const has=s=>L.some(l=>l.startsWith(s+' ')); const add=[]; if(bi&&!has('*')) add.push('* '+fdate(bi)+' | '+SRCG); if(de&&!has('†')) add.push('† '+fdate(de)+' | '+SRCG); L=add.concat(L);
       const ord={'*':0,'⚭':1,'†':2}; L=L.map((l,i)=>[l,i]).sort((p,q)=>((ord[p[0][0]]??3)-(ord[q[0][0]]??3))||(p[1]-q[1])).map(p=>p[0]); }
     L.forEach(l=>{ const m=l.match(/^([*⚭†–•]) (.*)$/); const sym=m?m[1]:'', body=m?m[2]:l; const k=body.indexOf(' | ');
       if(sym==='•'&&!docs){ docs=true; b.append(el('div','fh','Documents')); }
-      const r=el('div','fr'+(sym==='•'?' doc':'')); const ft=el('div','ft'); ft.append(k<0?body:body.slice(0,k)); if(k>=0) ft.append(el('span','fsrc',body.slice(k+3))); r.append(el('span','fs',sym==='–'?'':sym), ft); b.append(r); }); return b; }
+      const r=el('div','fr'+(sym==='•'?' doc':'')); const ft=el('div','ft'); link(ft,k<0?body:body.slice(0,k)); if(k>=0) link(ft.appendChild(el('span','fsrc','')),body.slice(k+3)); r.append(el('span','fs',sym==='–'?'':sym), ft); b.append(r); }); return b; }
   // a sibling known only from sources: name, then * and † from the parenthesis, then the rest as a small note
   function gerEl(t){ const b=el('div','ger'); let s=t, dd=''; const pm=s.match(/\s*\(([^)]*\d{4}[^)]*)\)/); if(pm){ const p=pm[1]; s=s.replace(pm[0],''); if(p[0]==='†') dd='† '+p.slice(1).trim(); else { const h=p.split(/\s*–\s*/); dd='* '+h[0].trim()+(h[1]?' · † '+h[1].trim():''); } }
-    const k=s.search(/[,;] /); const nm=(k<0?s:s.slice(0,k)).trim(), rest=k<0?'':s.slice(k+2).trim(); const h=el('div','gh'); h.append(el('b','',nm)); if(dd) h.append(el('span','dt',dd)); b.append(h); if(rest) rest.split(/; /).forEach(q=>b.append(el('div','fsrc',q.trim().replace(/^./,c=>c.toUpperCase())))); return b; }
+    const k=s.search(/[,;:] | \((?![A-ZÀ-Ý][a-zà-ÿ]+\))/); const nm=(k<0?s:s.slice(0,k)).trim(), rest=k<0?'':s.slice(s[k]===' '?k+1:k+2).trim(); const h=el('div','gh'); h.append(el('b','',nm)); if(dd) h.append(el('span','dt',dd)); b.append(h); if(rest) rest.split(/; /).forEach(q=>b.append(el('div','fsrc',q.trim().replace(/^./,c=>c.toUpperCase())))); return b; }
   function show(n){ const I=$('info'); I.hidden=false; I.textContent=''; I.classList.add('card');
     const x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Tanca'); x.onclick=()=>{ sel=null; I.textContent=''; I.classList.remove('card'); I.append(HINT); redraw(); }; I.append(x);
     const h=el('div','hd'); h.append(el('span','dot '+cls(n.i)), el('b','',name(n.i)), ' ', el('span','dt',dates(n.i))); if(junc.has(n.i)) h.append(' ', el('span','tag','unió')); I.append(h);
