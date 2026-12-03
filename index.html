@@ -338,13 +338,22 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   const kMin=()=>Math.max(0.02,(W-GUT-30)/rows);
   const rFit=()=>Math.min(RMAX,Math.max(22,(H-96)/(maxG+0.6)));
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const X=n=>tx+n.y*kx, Y=n=>ty-n.g*ry;
+  // opening someone's brothers and sisters pushes everything on either side of that person apart, so the boxes never overlap
+  let gapY=0,gapL=0,gapR=0,gapSel=null,gapA=0;
+  let gapH=0.5; const X=n=>tx+n.y*kx+(n.y>gapY+gapH?gapR:(n.y<gapY-gapH?-gapL:0)), Y=n=>ty-n.g*ry;   // the person's own ancestors (inside its span) stay put
+  function gapNeed(n){ if(!n||n.i===0) return [0,0]; let l=0,r=0; (CFG.sibs||[]).forEach(sb=>{ if(sb.of===n.i){ if(sb.side<0) l++; else r++; } });
+    if(n.g<=6){ let j=0; ((CFG.germans||{})[n.i]||[]).forEach(()=>{ if(j++%2) l++; else r++; }); }
+    const w=k=>k?22+k*128+70:0; return [w(l),w(r)]; }
+  function syncGap(){ if(sel===gapSel) return; gapSel=sel; if(sel&&sel.y!==gapY){ const xb=X(sel); gapL=gapR=0; gapY=sel.y; gapH=sel.span/2+0.01; tx+=xb-X(sel); }
+    const [l,r]=gapNeed(sel), s0=gapL, s1=gapR, t0=performance.now(); cancelAnimationFrame(gapA);
+    if(l===s0&&r===s1) return;
+    const st=now=>{ const u=Math.min(1,Math.max(0,(now-t0)/280)), e=u*(2-u); gapL=s0+(l-s0)*e; gapR=s1+(r-s1)*e; redraw(); if(u<1) gapA=requestAnimationFrame(st); }; gapA=requestAnimationFrame(st); }
   function split(s){ const w=s.split(' '); const a=[],b=[]; w.forEach(x=>{ const up=x.length>1&&x===x.toUpperCase()&&x!=='NN'; ((x.startsWith('(')?(up&&b.length>0):up)?b:a).push(x); }); return [a.join(' '),b.join(' ')]; }
   const F1='13px Spectral, Georgia, serif', F2='600 12px Spectral, Georgia, serif', F3='10px "IBM Plex Sans", system-ui, sans-serif', F4='11px "IBM Plex Sans", system-ui, sans-serif';
   const wc=new Map(); const tw=(t,f)=>{ const k=f+t; let w=wc.get(k); if(w===undefined){ ctx.font=f; w=ctx.measureText(t).width; wc.set(k,w); } return w; };
   const cut=(t,f,max)=>{ if(tw(t,f)<=max) return t; let s=t; while(s.length>3&&tw(s+'…',f)>max) s=s.slice(0,-1); return s+'…'; };
   let boxes=[];
-  function drawChart(){
+  function drawChart(){ syncGap();
     const dpr=window.devicePixelRatio||1; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
     const C={j:css('--joan'),m:css('--maria'),b:css('--both'),ink:css('--ink'),mut:css('--muted'),line:css('--line'),bg:css('--surface'),page:css('--bg'),js:css('--joan-soft'),ms:css('--maria-soft'),bs:css('--both-soft'),mark:css('--mark'),marks:css('--mark-soft')};
     const dim=matches.size>0;
@@ -487,7 +496,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
     if(e.type==='pointerup'&&moved<5){ const [sx,sy]=loc(e); const sb=sibR.find(q=>sx>=q.x0&&sx<=q.x1&&sy>=q.y0&&sy<=q.y1);
       if(sb){ const I=$('info'); I.hidden=false; I.textContent=''; I.classList.add('card'); I.append(el('div','hd')).append(el('b','',sb.sb.nm)); I.append(el('div','path',sb.sb.desc)); return; }
       const n=hit(sx,sy); const now=performance.now(); const dbl=now-lastTap<320; lastTap=now;
-      if(n){ if(dbl) focus(n); else { sel=n; show(n); redraw(); } } else if(dbl) zoomAt(sx,sy,2.2); else if(sel){ sel=null; const I=$('info'); I.textContent=''; I.classList.remove('card'); I.append(HINT); redraw(); } } };
+      if(n){ if(dbl) focus(n); else if(n===sel){ sel=null; const I=$('info'); I.textContent=''; I.classList.remove('card'); I.append(HINT); redraw(); } else { sel=n; show(n); redraw(); } } else if(dbl) zoomAt(sx,sy,2.2); else if(sel){ sel=null; const I=$('info'); I.textContent=''; I.classList.remove('card'); I.append(HINT); redraw(); } } };
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
   cv.addEventListener('keydown',e=>{ const k=e.key; let used=true;
     if(k==='+'||k==='=') zoomAt(W/2,H/2,1.5); else if(k==='-'||k==='_') zoomAt(W/2,H/2,1/1.5); else if(k==='0') fit();
