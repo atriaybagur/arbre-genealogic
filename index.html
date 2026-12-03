@@ -135,6 +135,8 @@ body{padding:0;overflow:hidden}
 .pb:hover,.res:hover{border-color:var(--both)}
 .pb:focus-visible,.res:focus-visible,.nmb:focus-visible,.x:focus-visible{outline:2px solid var(--both);outline-offset:2px}
 .pb .dt{font-family:var(--ui)}
+.pb.gx{cursor:default;border-style:dashed;background:none}
+.pb.gx:hover{border-color:var(--line)}
 button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:100%}
 .res.cnt{cursor:default;color:var(--muted);font-size:.8rem}
 .nmb{font-size:1rem;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left}
@@ -179,7 +181,7 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
 </div>
 
 <script>
-window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mare", "na": "el pare", "nb": "la mare"}, {"label": "Els avis paterns", "na": "l'avi patern", "nb": "l'àvia paterna"}, {"label": "Els avis materns", "na": "l'avi matern", "nb": "l'àvia materna"}]};
+window.ARBRE_CFG={"germans": {"4066": ["Pedro Robert Grumé (ca 1889–1939), carter de Maó", "Alejandro Robert Grumé (1895–1963)"], "5": ["Jaume Bagur Moll (1897–1980), inferit"], "7": ["Josep Bagur Ponsetí (1929–2008), futbolista"], "4065": ["Catalina Triay Monjo (1885), probable"], "15": ["Jaume Gornés Lliteras (1877)"], "29": ["Jaume Gornés Moll (1840–1923)"]}, "you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mare", "na": "el pare", "nb": "la mare"}, {"label": "Els avis paterns", "na": "l'avi patern", "nb": "l'àvia paterna"}, {"label": "Els avis materns", "na": "l'avi matern", "nb": "l'àvia materna"}]};
 (async function(){
   const $=id=>document.getElementById(id);
   const CFG=Object.assign({
@@ -435,6 +437,9 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
     const row=(lbl,ids)=>{ if(!ids.length) return; const r=el('div','rel'); r.append(el('span','rl',lbl)); ids.forEach(i=>r.append(pbtn(i))); I.append(r); };
     const ps=par(n.i); row(ps.length>1?'Pares':'Pare o mare',ps); if(!ps.length&&n.g>0) I.append(el('div','path','No se li coneixen els pares: aquí s\'acaba la constància.'));
     const ks=kidsOf.get(n.i)||[]; const sp=[...new Set(ks.flatMap(k=>par(k)).filter(q=>q!==n.i))];
+    const gs=[...new Set(ps.flatMap(q=>kidsOf.get(q)||[]).filter(q=>q!==n.i))];
+    const gx=(CFG.sibs||[]).filter(q=>q.of===n.i).map(q=>q.nm).concat((CFG.germans||{})[n.i]||[]);
+    if(gs.length||gx.length){ const r=el('div','rel'); r.append(el('span','rl',gs.length+gx.length>1?'Germans':'Germà o germana')); gs.forEach(i=>r.append(pbtn(i))); gx.forEach(t=>r.append(el('span','pb gx',t))); I.append(r); }
     row(sp.length>1?'Parelles':'Parella',sp); row(ks.length>1?'Fills (a l\'arbre)':'Fill o filla (a l\'arbre)',ks);
     const line=[]; let y=n; while(y.up){ y=y.up; line.push(name(y.i)); }
     if(line.length>1) I.append(el('div','path','Baixa per '+line.join(' → '))); }
