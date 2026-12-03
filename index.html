@@ -147,9 +147,8 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
   <header class="bar">
     <h1>Arbre Triay Bagur</h1>
     <input type="search" id="q" placeholder="Cerca un nom o llinatge" aria-label="Cerca una persona">
-    <span class="lbl">Lligam marcat en lila:</span>
+    <span class="lbl">Lligam marcat en lila (torna-hi a pitjar per llevar-lo):</span>
     <div class="chips" id="pairs"></div>
-    <a class="nav" href="lligams.html">Lligams i llista →</a>
   </header>
   <div class="stage">
     <canvas id="cv" aria-label="Arbre d'avantpassats amb zoom"></canvas>
@@ -170,7 +169,7 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
       <span><span class="dot dj"></span>per part de pare</span>
       <span><span class="dot dm"></span>per part de mare</span>
       <span><span class="dot db"></span>de totes dues bandes</span>
-      <span><span class="dot" style="background:var(--mark)"></span>avis materns, cosins tercers</span>
+      <span class="avk"><span class="dot" style="background:var(--mark)"></span>avis materns, cosins tercers</span>
     </div>
   </div>
   <div hidden>
@@ -253,13 +252,13 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
       b.append(c.ps.map(name).join(' × ')); b.append(el('small','',kin(c.dj,c.dm))); b.onclick=()=>draw(c); bx.append(b); });
     $('more').hidden= shown>=couples.length; $('more').textContent="Mostra'n més ("+(couples.length-shown)+')'; }
   $('more').onclick=()=>{ shown+=30; chips(); };
-  let onPair=()=>{};
+  let onPair=()=>{}, hl=true, setAvis=()=>{}; const FULL=!!document.querySelector('.app');
   function setPair(p){ pair=p; couples=p.an.couples; shown=10; $('more').hidden=true;
     document.querySelectorAll('#pairs .chip').forEach(b=>b.setAttribute('aria-pressed', b._p===p));
     if(couples.length){ $('status').hidden=true; $('chipsLabel').hidden=false; chips(); draw(couples[0]); }
     else { $('join').hidden=true; $('chips').textContent=''; $('chipsLabel').hidden=true; $('status').hidden=false; $('status').textContent='No hi ha cap avantpassat comú conegut entre '+p.na+' i '+p.nb+'.'; }
     onPair(); }
-  PAIRS.forEach(p=>{ const b=el('button','chip',p.label); b.type='button'; b._p=p; b.onclick=()=>{ setPair(p); goJoin(); }; $('pairs').append(b); });
+  PAIRS.forEach(p=>{ const b=el('button','chip',p.label); b.type='button'; b._p=p; b.onclick=()=>{ if(FULL&&hl&&pair===p){ hl=false; setAvis(false); b.setAttribute('aria-pressed','false'); onPair(); return; } hl=true; setPair(p); goJoin(); }; $('pairs').append(b); });
   setPair(PAIRS[0]);
 
   // facts
@@ -306,11 +305,13 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
   function pathOf(p){ const c=p.an.couples[0]; if(!c) return []; const out=[], seen=new Set();
     for(const side of [p.an.J,p.an.M]) for(const q of c.ps){ let x=q; while(side.via.has(x)){ const ch=side.via.get(x); const k=ch+'-'+x; if(!seen.has(k)){ seen.add(k); out.push([prim.get(ch),prim.get(x)]); } x=ch; } }
     return out; }
-  const AVIS=PAIRS.find(p=>p.avis); const avis=AVIS?pathOf(AVIS):[]; const avisTop=new Set(AVIS&&AVIS.an.couples[0]?AVIS.an.couples[0].ps:[]);
+  const AVIS=PAIRS.find(p=>p.avis); const avisAll=AVIS?pathOf(AVIS):[]; let avis=avisAll; const avisTopAll=AVIS&&AVIS.an.couples[0]?AVIS.an.couples[0].ps:[]; const avisTop=new Set(avisTopAll);
   const keepA=new Set(); avis.forEach(e=>{ keepA.add(e[0]); keepA.add(e[1]); });
   let main=[]; const keep=new Set(), keepM=new Set();
   const topSet=new Set();
-  function setMain(){ keep.clear(); keepM.clear(); main=pathOf(pair); topSet.clear(); avisTop.forEach(i=>topSet.add(i)); (pair.an.couples[0]?pair.an.couples[0].ps:[]).forEach(i=>topSet.add(i)); main.forEach(e=>{ keepM.add(e[0]); keepM.add(e[1]); }); keepM.forEach(n=>keep.add(n)); keepA.forEach(n=>keep.add(n)); }
+  function setMain(){ keep.clear(); keepM.clear(); topSet.clear(); main=hl?pathOf(pair):[]; avisTop.forEach(i=>topSet.add(i)); if(hl) (pair.an.couples[0]?pair.an.couples[0].ps:[]).forEach(i=>topSet.add(i));
+    main.forEach(e=>{ keepM.add(e[0]); keepM.add(e[1]); }); keepM.forEach(n=>keep.add(n)); keepA.forEach(n=>keep.add(n)); }
+  setAvis=on=>{ avis=on?avisAll:[]; keepA.clear(); avisTop.clear(); if(on){ avisAll.forEach(e=>{ keepA.add(e[0]); keepA.add(e[1]); }); avisTopAll.forEach(i=>avisTop.add(i)); } if($('zavis')) $('zavis').setAttribute('aria-pressed',String(on)); const k=document.querySelector('.key .avk'); if(k) k.hidden=!on; setMain(); if(W) redraw(); };
   setMain();
   const kMin=()=>Math.max(0.02,(W-GUT-30)/rows);
   const rFit=()=>Math.min(RMAX,Math.max(22,(H-96)/(maxG+0.6)));
@@ -335,7 +336,8 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
     // join lines
     const curve=j=>{ const x0=X(j.from), y0=Y(j.from), x1=X(j.to), y1=Y(j.to); if((x1<0&&x0<0)||(x1>W&&x0>W)) return;
       ctx.moveTo(x0,y0); const lift=Math.max(ry*0.9, Math.min(140, Math.abs(x1-x0)*0.25)); ctx.bezierCurveTo(x0,y0-lift, x1,y1+lift, x1,y1+10); ctx.lineTo(x1,y1); };
-    if(showJoins||kx>=26){ ctx.strokeStyle=C.b; ctx.lineWidth=1; ctx.globalAlpha=showJoins?0.2:0.28; ctx.beginPath(); for(const j of joins) curve(j); ctx.stroke(); }
+    // repeated branches, only on request and only those that start or end inside the view: a line that merely crosses the screen says nothing
+    if(showJoins){ const inV=n=>{ const x=X(n), y=Y(n); return x>=0&&x<=W&&y>=0&&y<=H; }; ctx.strokeStyle=C.b; ctx.lineWidth=1; ctx.globalAlpha=0.3; ctx.beginPath(); let c=0; for(const j of joins){ if(inV(j.from)||inV(j.to)){ curve(j); if(++c>600) break; } } ctx.stroke(); }
     const step=e=>{ const a=e[0], b=e[1]; if(b.up===a){ const x0=X(a), y0=Y(a), x1=X(b), y1=Y(b), my=y0-ry/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); } else curve({from:a,to:b}); };
     ctx.lineJoin='round';
     ctx.globalAlpha=1; ctx.strokeStyle=C.b; ctx.lineWidth=2.5; ctx.beginPath(); for(const e of main) step(e); ctx.stroke();
@@ -418,7 +420,7 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
   function goPath(E){ if(!E.length){ fit(); return; } const xs=[]; let gap=1e9; const per=new Map(); E.forEach(e=>{ for(const n of e){ xs.push(n.y); if(!per.has(n.g)) per.set(n.g,new Set()); per.get(n.g).add(n.y); } });
     per.forEach(S=>{ const a=[...S].sort((p,q)=>p-q); for(let i=1;i<a.length;i++) gap=Math.min(gap,a[i]-a[i-1]); });
     frame(Math.min(...xs)-2,Math.max(...xs)+2,Math.max(...E.map(e=>e[1].g)),null,gap<1e9?gap:0); }
-  function goJoin(){ if(W) goPath(main); }
+  function goJoin(){ if(!W) return; if(!hl){ hl=true; setPair(pair); } goPath(main); }
   // details card
   const GT=['','pare o mare','avi o àvia','besavi o besàvia','rebesavi o rebesàvia'];
   function pbtn(i,lbl){ const b=el('button','pb'); b.type='button'; b.append(el('span','dot '+cls(i)), lbl||name(i)); if(!lbl&&dates(i)) b.append(el('span','dt',' '+dates(i))); b.onclick=()=>focus(prim.get(i)); return b; }
@@ -463,7 +465,7 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
     else if(k==='Escape'){ sel=null; const I=$('info'); I.textContent=''; I.classList.remove('card'); I.append(HINT); } else used=false;
     if(used){ e.preventDefault(); stop(); clampView(); redraw(); } });
   $('zin').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1.6); $('zout').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=goJoin;
-  $('zavis').onclick=()=>goPath(avis); $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
+  $('zavis').setAttribute('aria-pressed','true'); $('zavis').onclick=()=>{ if(avis.length&&FULL){ setAvis(false); return; } setAvis(true); goPath(avis); }; $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
   if($('zhome')) $('zhome').onclick=()=>home(true);
   if($('zlines')) $('zlines').onclick=()=>{ showJoins=!showJoins; $('zlines').setAttribute('aria-pressed',String(showJoins)); redraw(); };
   onPair=()=>{ setMain(); if(W) redraw(); };
