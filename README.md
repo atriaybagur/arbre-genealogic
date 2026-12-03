@@ -43,7 +43,7 @@ Cada fitxa diu d'on surt sa informació i si és un fet documentat o una deducci
 
 ## Crèdits
 
-- Recerca i idea: sa família Triay Bagur.
+- Recerca i idea: Alex Triay Bagur, amb sa família.
 - Gràcies a Antoni Guasch Bosch i an es autors des Corpus Genealògic de Menorca per compartir es seus arbres, i an es voluntaris que fotografien i indexen cementeris i registres.
 - Web i recerca documental fetes amb s'ajuda de [Claude](https://claude.ai/).
 
