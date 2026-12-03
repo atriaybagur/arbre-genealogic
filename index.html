@@ -163,6 +163,12 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
 .info .x{position:sticky;top:0;right:auto;float:right;z-index:2;background:var(--surface)}
 .info.card{padding-right:12px}
 @media (min-width:701px){ .app .info.card{max-height:calc(100% - 20px)} }
+/* the card shows that it scrolls: a lasting scrollbar where the browser allows one, and a shadow at the edge that still has content beyond it */
+.app .info.card{background:linear-gradient(var(--surface) 30%,transparent) top/100% 40px no-repeat local,linear-gradient(transparent,var(--surface) 70%) bottom/100% 40px no-repeat local,linear-gradient(rgba(20,34,46,.3),transparent) top/100% 14px no-repeat scroll,linear-gradient(transparent,rgba(20,34,46,.3)) bottom/100% 14px no-repeat scroll,var(--surface)}
+.info.card::-webkit-scrollbar{width:9px;-webkit-appearance:none}
+.info.card::-webkit-scrollbar-track{background:transparent}
+.info.card::-webkit-scrollbar-thumb{background:var(--muted);border-radius:5px;border:2px solid var(--surface)}
+@supports not selector(::-webkit-scrollbar){ .info.card{scrollbar-width:thin;scrollbar-color:var(--muted) transparent} }
 </style>
 
 <div class="app">
