@@ -318,7 +318,7 @@ window.ARBRE_CFG={"you": "Jo", "sibs": [], "pairs": [{"label": "El pare i la mar
   const rFit=()=>Math.min(RMAX,Math.max(22,(H-96)/(maxG+0.6)));
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const X=n=>tx+n.y*kx, Y=n=>ty-n.g*ry;
-  function split(s){ const w=s.split(' '); const a=[],b=[]; w.forEach(x=>((x.length>1&&x===x.toUpperCase()&&x!=='NN'&&!x.startsWith('('))?b:a).push(x)); return [a.join(' '),b.join(' ')]; }
+  function split(s){ const w=s.split(' '); const a=[],b=[]; w.forEach(x=>{ const up=x.length>1&&x===x.toUpperCase()&&x!=='NN'; ((x.startsWith('(')?(up&&b.length>0):up)?b:a).push(x); }); return [a.join(' '),b.join(' ')]; }
   const F1='13px Spectral, Georgia, serif', F2='600 12px Spectral, Georgia, serif', F3='10px "IBM Plex Sans", system-ui, sans-serif', F4='11px "IBM Plex Sans", system-ui, sans-serif';
   const wc=new Map(); const tw=(t,f)=>{ const k=f+t; let w=wc.get(k); if(w===undefined){ ctx.font=f; w=ctx.measureText(t).width; wc.set(k,w); } return w; };
   const cut=(t,f,max)=>{ if(tw(t,f)<=max) return t; let s=t; while(s.length>3&&tw(s+'…',f)>max) s=s.slice(0,-1); return s+'…'; };
