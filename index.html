@@ -412,13 +412,14 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
     sibR=[]; { const cnt=new Map();
       // shown only for the selected person (the root's own siblings always); siblings known only from sources come from CFG.germans
       const SL=(CFG.sibs||[]).filter(sb=>sb.of===0||(sel&&sb.of===sel.i)).map(sb=>({sb,n:(sel&&sb.of===sel.i)?sel:prim.get(sb.of)}));
-      if(sel&&sel.g<=6){ let j=0; ((CFG.germans||{})[sel.i]||[]).forEach(t=>{ const nm=t.split(/[,;]/)[0].replace(/\s*\((?![A-ZÀ-Ý][a-zà-ÿ]+\)).*$/,'').trim(); if(!nm) return; SL.push({sb:{nm,of:sel.i,side:(j++%2?-1:1),desc:t,ger:true,plain:nm.indexOf(' ')<0},n:sel}); }); }
+      if(sel&&sel.g<=6){ let j=0; ((CFG.germans||{})[sel.i]||[]).forEach(t=>{ const nm=t.split(/[,;]/)[0].replace(/\s*\((?![A-ZÀ-Ý][a-zà-ÿ]+\)).*$/,'').trim(); if(!nm) return; let dd=''; const pm=t.match(/\(([^)]*\d{4}[^)]*)\)/); if(pm&&nm.indexOf(' ')>0){ const yr=x=>{ const q=x.match(/\d{4}/g); return q?((/abans de/.test(x)?'/':'')+(/^\s*ca /.test(x)?'ca ':'')+q[q.length-1]):''; }; const p=pm[1]; if(p[0]==='†') dd='†'+yr(p); else { const h=p.split('–'); dd=yr(h[0])+'-'+(h[1]?yr(h[1]):''); } }
+        SL.push({sb:{nm,of:sel.i,side:(j++%2?-1:1),desc:t,ger:true,plain:nm.indexOf(' ')<0,d:dd},n:sel}); }); }
       SL.forEach(({sb,n})=>{ if(!n) return; const ck=sb.of+'|'+sb.side; const k=(cnt.get(ck)||0)+1; cnt.set(ck,k);
-        const x0=X(n), y=Y(n), my=y-ry/2; let [t1,t2]=split(sb.nm); if(sb.ger){ const w=sb.nm.split(' '); const c=w.length>3?2:Math.min(2,w.length-1); t2=w.splice(w.length-c,c).join(' '); t1=w.join(' '); } const bw=Math.max(tw(t1,F1),tw(t2,F2))+12, h=sb.plain?22:34; const x=x0+sb.side*(22+k*128);
+        const x0=X(n), y=Y(n), my=y-ry/2; let [t1,t2]=split(sb.nm); if(sb.ger){ const w=sb.nm.split(' '); const c=w.length>3?2:Math.min(2,w.length-1); t2=w.splice(w.length-c,c).join(' '); t1=w.join(' '); } const bw=Math.max(tw(t1,F1),tw(t2,F2))+12, h=sb.plain?22:(sb.d?46:34); const x=x0+sb.side*(22+k*128);
         if(x<-100||x>W+100) return;
         ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x0,my); ctx.lineTo(x,my); ctx.lineTo(x,y); ctx.stroke();
         ctx.fillStyle=C.bg; ctx.strokeStyle=C.mut; ctx.setLineDash(sb.plain?[]:[4,3]); ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-bw/2,y-h/2,bw,h,4); else ctx.rect(x-bw/2,y-h/2,bw,h); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle=C.ink; ctx.font=F1; if(sb.plain) ctx.fillText(sb.nm,x,y); else { ctx.fillText(t1,x,y-6.5); ctx.font=F2; ctx.fillText(t2,x,y+6.5); }
+        ctx.fillStyle=C.ink; ctx.font=F1; if(sb.plain) ctx.fillText(sb.nm,x,y); else { const o=sb.d?6.5:0; ctx.fillText(t1,x,y-6.5-o); ctx.font=F2; ctx.fillText(t2,x,y+6.5-o); if(sb.d){ ctx.font=F3; ctx.fillStyle=C.mut; ctx.fillText(sb.d,x,y+13); } }
         sibR.push({sb,x0:x-bw/2,x1:x+bw/2,y0:y-h/2,y1:y+h/2}); }); }
     // tooltip for a dot under the pointer
     if(hov&&!boxed.has(hov)){ const t=name(hov.i)+(dates(hov.i)?'  '+dates(hov.i):''); const w=tw(t,F4)+14; let x=Math.min(W-w/2-4,Math.max(GUT+w/2,X(hov))), y=Y(hov)-20;
