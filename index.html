@@ -314,8 +314,8 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   { let q=[root]; while(q.length){ const nx=[]; for(const a of q){ a.kids=[];
       for(const p of par(a.i)){ if(prim.has(p)){ joins.push({from:a,to:prim.get(p)}); continue; }
         const b={i:p,g:a.g+1,up:a}; prim.set(p,b); a.kids.push(b); N.push(b); nx.push(b);} } q=nx; } }
-  let rows=0; (function lay(n){ if(!n.kids.length){ n.y=rows++; n.span=1; return; }
-    n.kids.forEach(lay); n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2; n.span=n.kids.reduce((s,k)=>s+k.span,0); })(root);
+  let rows=0; (function lay(n){ if(!n.kids.length){ n.y=rows++; n.span=1; n.lo=n.hi=n.y; return; }
+    n.kids.forEach(lay); n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2; n.span=n.kids.reduce((s,k)=>s+k.span,0); n.lo=n.kids[0].lo; n.hi=n.kids[n.kids.length-1].hi; })(root);
   const maxG=Math.max(...N.map(n=>n.g)); const byG=[]; N.forEach(n=>(byG[n.g]=byG[n.g]||[]).push(n));
   const joinsOf=new Map(); joins.forEach(j=>{ for(const n of [j.from,j.to]){ if(!joinsOf.has(n)) joinsOf.set(n,[]); joinsOf.get(n).push(j); } });
   // a rough date for every generation: the median known birth year
@@ -340,11 +340,11 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   // opening someone's brothers and sisters pushes everything on either side of that person apart, so the boxes never overlap
   let gapY=0,gapL=0,gapR=0,gapSel=null,gapA=0;
-  let gapH=0.5; const X=n=>tx+n.y*kx+(n.y>gapY+gapH?gapR:(n.y<gapY-gapH?-gapL:0)), Y=n=>ty-n.g*ry;   // the person's own ancestors (inside its span) stay put
+  let gapLo=0,gapHi=0; const X=n=>tx+n.y*kx+(n.y>gapHi?gapR:(n.y<gapLo?-gapL:0)), Y=n=>ty-n.g*ry;   // the person's own ancestors (inside its span) stay put
   function gapNeed(n){ if(!n||n.i===0) return [0,0]; let l=0,r=0; (CFG.sibs||[]).forEach(sb=>{ if(sb.of===n.i){ if(sb.side<0) l++; else r++; } });
     if(n.g<=6){ let j=0; ((CFG.germans||{})[n.i]||[]).forEach(()=>{ if(j++%2) l++; else r++; }); }
     const w=k=>k?22+k*128+70:0; return [w(l),w(r)]; }
-  function syncGap(){ if(sel===gapSel) return; gapSel=sel; if(sel&&sel.y!==gapY){ const xb=X(sel); gapL=gapR=0; gapY=sel.y; gapH=sel.span/2+0.01; tx+=xb-X(sel); }
+  function syncGap(){ if(sel===gapSel) return; gapSel=sel; if(sel&&sel.y!==gapY){ const xb=X(sel); gapL=gapR=0; gapY=sel.y; gapLo=sel.lo-0.01; gapHi=sel.hi+0.01; tx+=xb-X(sel); }
     const [l,r]=gapNeed(sel), s0=gapL, s1=gapR, t0=performance.now(); cancelAnimationFrame(gapA);
     if(l===s0&&r===s1) return;
     const st=now=>{ const u=Math.min(1,Math.max(0,(now-t0)/280)), e=u*(2-u); gapL=s0+(l-s0)*e; gapR=s1+(r-s1)*e; redraw(); if(u<1) gapA=requestAnimationFrame(st); }; gapA=requestAnimationFrame(st); }
