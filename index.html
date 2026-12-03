@@ -19,12 +19,7 @@
   --display:"Spectral",Georgia,"Times New Roman",serif;
   --ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0f1a22; --surface:#17252f; --ink:#e6edf2; --muted:#93a4b1; --line:#2c3e4b;
-  --joan:#6fc0e0; --joan-soft:#16394a; --maria:#ee9478; --maria-soft:#4a2518; --both:#b9a0e6; --both-soft:#33264d; --mark:#f2b33d; --mark-soft:#4a3508; color-scheme:dark } }
-:root[data-theme="dark"]{
-  --bg:#0f1a22; --surface:#17252f; --ink:#e6edf2; --muted:#93a4b1; --line:#2c3e4b;
-  --joan:#6fc0e0; --joan-soft:#16394a; --maria:#ee9478; --maria-soft:#4a2518; --both:#b9a0e6; --both-soft:#33264d; --mark:#f2b33d; --mark-soft:#4a3508; color-scheme:dark }
+:root{color-scheme:light}
 body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
 .wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
@@ -144,13 +139,31 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
 .nav{font-size:.82rem;color:var(--both);white-space:nowrap}
 .app .info{max-height:46%;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 @media (max-width:700px){ .zb{min-width:30px;height:30px;padding:0 7px;font-size:.78rem} .app .zbtns{max-width:calc(100% - 20px)} .app .results{top:84px} .bar .lbl{display:none} }
+/* phone: the person card is a bottom sheet with large touch targets */
+@media (max-width:700px){
+  .app .info.card{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:56%;border-radius:16px 16px 0 0;border-width:1px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));font-size:.95rem;box-shadow:0 -6px 22px rgba(20,34,46,.18);overscroll-behavior:contain}
+  .app .info.card::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line)}
+  .info.card{padding-right:16px}
+  .info .hd{padding-right:44px}
+  .info .hd b{font-size:1.2rem}
+  .info .x{right:8px;top:10px;width:40px;height:40px;font-size:1.6rem;background:var(--bg);border-radius:50%}
+  .rel{gap:6px;margin-top:10px}
+  .rl{flex:0 0 100%;min-width:0}
+  .pb{font-size:1rem;padding:7px 11px;border-radius:8px}
+  .info .path{font-size:.84rem;margin-top:4px}
+  .bar{gap:6px 8px;padding-block:6px}
+  .bar .chips{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .bar .chip{white-space:nowrap;flex:none}
+  .app .zbtns{flex-wrap:nowrap;overflow-x:auto;left:66px;right:0;padding:0 8px 4px;justify-content:flex-start;max-width:none;scrollbar-width:none}
+  .zb{flex:none;min-width:36px;height:36px;font-size:.82rem}
+}
 </style>
 
 <div class="app">
   <header class="bar">
     <h1>Arbre Triay Bagur</h1>
     <input type="search" id="q" placeholder="Cerca un nom o llinatge" aria-label="Cerca una persona">
-    <span class="lbl">Lligam marcat en lila (torna-hi a pitjar per llevar-lo):</span>
+    <span class="lbl">Mostra el lligam de parentiu de:</span>
     <div class="chips" id="pairs"></div>
   </header>
   <div class="stage">
@@ -414,11 +427,11 @@ window.ARBRE_CFG={"germans": {"4066": ["Juan Robert Grumé (1884), emigrat a Men
   function zoomAt(px,py,f){ stop(); const nk=Math.min(KMAX,Math.max(kMin(),kx*f)); const rf=nk/kx; const nr=Math.min(RMAX,Math.max(rFit(),ry*Math.pow(rf,0.55)));
     tx=px-(px-tx)*nk/kx; ty=py+(ty-py)*nr/ry; kx=nk; ry=nr; clampView(); redraw(); }
   function fit(){ go({kx:kMin(),ry:rFit(),tx:GUT,ty:H-46}); }
-  function home(a){ const r=Math.min(RMAX,Math.max(rFit(),(H-120)/8.4)); const pm=Math.abs(prim.get(MARE).y-prim.get(PARE).y)||rows/2; const k=Math.max(kMin(),Math.min(1100/rows,(W-GUT)*0.72/pm)); const t={kx:k,ry:r,tx:k>kMin()?(W+GUT)/2-root.y*k:GUT,ty:H-64}; if(a) go(t); else { kx=t.kx; ry=t.ry; tx=t.tx; ty=t.ty; redraw(); } }
+  function home(a){ const r=Math.min(RMAX,Math.max(rFit(),(H-120)/8.4)); const pm=Math.abs(prim.get(MARE).y-prim.get(PARE).y)||rows/2; const k=Math.max(kMin(),Math.min(1100/rows,(W-GUT)*0.72/pm)); const t={kx:k,ry:r,tx:k>kMin()?(W+GUT)/2-root.y*k:GUT,ty:H-(W<700?128:64)}; if(a) go(t); else { kx=t.kx; ry=t.ry; tx=t.tx; ty=t.ty; redraw(); } }
   function frame(x0,x1,g,s,minGap){ const span=Math.max(1,Math.abs(x1-x0)); let k=Math.min(KMAX,Math.max(kMin(),(W-GUT)*0.8/span)); 
     const r= (g+1.2)*RMAX<=H-60 ? RMAX : Math.max(rFit(),Math.min(RMAX,(H-120)/(g+0.7)));
     const t={kx:k,ry:r,tx:(W+GUT)/2-(x0+x1)/2*k, ty: (g+1.2)*r<=H-60 ? H-70 : Math.max(H-70, H*0.42+g*r) };
-    if(s){ sel=s; show(s); } go(t); }
+    if(s){ sel=s; show(s); if(FULL&&W<700) t.ty=H*0.26+g*r; } go(t); }
   function focus(n){ if(!n) return; const half=Math.max(n.span/2, 3); frame(n.y-half,n.y+half,n.g,n); }
   function goPath(E){ if(!E.length){ fit(); return; } const xs=[]; let gap=1e9; const per=new Map(); E.forEach(e=>{ for(const n of e){ xs.push(n.y); if(!per.has(n.g)) per.set(n.g,new Set()); per.get(n.g).add(n.y); } });
     per.forEach(S=>{ const a=[...S].sort((p,q)=>p-q); for(let i=1;i<a.length;i++) gap=Math.min(gap,a[i]-a[i-1]); });
@@ -442,7 +455,8 @@ window.ARBRE_CFG={"germans": {"4066": ["Juan Robert Grumé (1884), emigrat a Men
     if(gs.length||gx.length){ const r=el('div','rel'); r.append(el('span','rl',gs.length+gx.length>1?'Germans':'Germà o germana')); gs.forEach(i=>r.append(pbtn(i))); gx.forEach(t=>r.append(el('span','pb gx',t))); I.append(r); }
     row(sp.length>1?'Parelles':'Parella',sp); row(ks.length>1?'Fills (a l\'arbre)':'Fill o filla (a l\'arbre)',ks);
     const line=[]; let y=n; while(y.up){ y=y.up; line.push(name(y.i)); }
-    if(line.length>1) I.append(el('div','path','Baixa per '+line.join(' → '))); }
+    if(line.length>1) I.append(el('div','path','Baixa per '+line.join(' → ')));
+    if(FULL&&W<700){ I.scrollTop=0; const y=Y(n); if(y>H*0.38||y<70) go({kx,ry,tx,ty:ty-(y-H*0.26)}); } }
   const HINT=document.createTextNode($('info').textContent);
   function hit(px,py){ for(const B of boxes){ if(px>=B.x-B.w/2&&px<=B.x+B.w/2&&py>=B.yc-B.h/2&&py<=B.yc+B.h/2) return B.n; }
     const g=Math.round((ty-py)/ry); const L=byG[g]; if(!L||Math.abs(ty-g*ry-py)>10) return null; let best=null,bd=9; const bx=new Set(boxes.map(b=>b.n));
@@ -472,10 +486,12 @@ window.ARBRE_CFG={"germans": {"4066": ["Juan Robert Grumé (1884), emigrat a Men
     else if(k==='Escape'){ sel=null; const I=$('info'); I.textContent=''; I.classList.remove('card'); I.append(HINT); } else used=false;
     if(used){ e.preventDefault(); stop(); clampView(); redraw(); } });
   $('zin').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1.6); $('zout').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=goJoin;
-  $('zavis').setAttribute('aria-pressed','true'); $('zavis').onclick=()=>{ if(avis.length&&FULL){ setAvis(false); return; } setAvis(true); goPath(avis); }; $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
+  $('zavis').setAttribute('aria-pressed',String(!FULL)); $('zavis').onclick=()=>{ if(avis.length&&FULL){ setAvis(false); return; } setAvis(true); goPath(avis); }; $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
   if($('zhome')) $('zhome').onclick=()=>home(true);
   if($('zlines')) $('zlines').onclick=()=>{ showJoins=!showJoins; $('zlines').setAttribute('aria-pressed',String(showJoins)); redraw(); };
   onPair=()=>{ setMain(); if(W) redraw(); };
+  // full-screen chart starts plain: kinship highlights only when asked for
+  if(FULL){ hl=false; setAvis(false); document.querySelectorAll('#pairs .chip').forEach(b=>b.setAttribute('aria-pressed','false')); onPair(); }
   if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
   new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ wc.clear(); redraw(); });
