@@ -491,11 +491,11 @@ window.ARBRE_CFG={"germans": {"4066": ["Juan Robert Grumé (1884), emigrat a Men
     else if(k==='ArrowLeft'){ tx+=80; } else if(k==='ArrowRight'){ tx-=80; } else if(k==='ArrowUp'){ if(sel&&e.shiftKey){ const p=par(sel.i)[0]; if(p!==undefined) focus(prim.get(p)); } else ty+=60; } else if(k==='ArrowDown'){ if(sel&&e.shiftKey&&sel.up) focus(sel.up); else ty-=60; }
     else if(k==='Escape'){ sel=null; const I=$('info'); I.textContent=''; I.classList.remove('card'); I.append(HINT); } else used=false;
     if(used){ e.preventDefault(); stop(); clampView(); redraw(); } });
-  $('zin').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1.6); $('zout').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=goJoin;
+  $('zin').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1.6); $('zout').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=()=>{ if(FULL&&hl){ hl=false; document.querySelectorAll('#pairs .chip').forEach(b=>b.setAttribute('aria-pressed','false')); onPair(); return; } goJoin(); };
   $('zavis').setAttribute('aria-pressed',String(!FULL)); $('zavis').onclick=()=>{ if(avis.length&&FULL){ setAvis(false); return; } setAvis(true); goPath(avis); }; $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
   if($('zhome')) $('zhome').onclick=()=>home(true);
   if($('zlines')) $('zlines').onclick=()=>{ showJoins=!showJoins; $('zlines').setAttribute('aria-pressed',String(showJoins)); redraw(); };
-  onPair=()=>{ setMain(); if(W) redraw(); };
+  onPair=()=>{ setMain(); if(FULL) $('zjoin').setAttribute('aria-pressed',String(hl)); if(W) redraw(); };
   // full-screen chart starts plain: kinship highlights only when asked for
   if(FULL){ hl=false; setAvis(false); document.querySelectorAll('#pairs .chip').forEach(b=>b.setAttribute('aria-pressed','false')); onPair(); }
   if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
