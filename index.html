@@ -387,10 +387,10 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
     cand.sort((a,b)=>b[0]-a[0]||b[1].span-a[1].span||a[1].y-b[1].y);
     const placed=[]; boxes=[]; const boxed=new Set();
     for(const [pr,n] of cand){ const x=X(n), y=Y(n); const [a,b]=split(name(n.i)); const maxw=pr>=3?170:Math.max(70,Math.min(170,n.span*kx-8));
-      const t1=cut(a||b,a?F1:F2,maxw), t2=a?cut(b,F2,maxw):''; const d=(ry>=94&&(kx>=40||pr>=4))?dates(n.i):'';
-      const w=Math.max(tw(t1,a?F1:F2),t2?tw(t2,F2):0,d?tw(d,F3):0)+12, h=(1+(t2?1:0)+(d?1:0))*13+8;
+      const t1=cut(a||b,a?F1:F2,maxw), t2=a?cut(b,F2,maxw):''; // years go under the name whenever the row is tall enough; a box pushed half a row up only keeps them at full height
+      let d=ry>=60?dates(n.i):''; let w=0,h=0; const size=()=>{ w=Math.max(tw(t1,a?F1:F2),t2?tw(t2,F2):0,d?tw(d,F3):0)+12; h=(1+(t2?1:0)+(d?1:0))*13+8; };
       const L=placed[n.g]||(placed[n.g]=[]); let lvl=-1;
-      for(const k of (ry>=72?[0,1]:[0])){ if(!L.some(q=>q.k===k&&x-w/2<q.x1+3&&x+w/2>q.x0-3)){ lvl=k; break; } }
+      for(const k of (ry>=(ry>=60?81:72)?[0,1]:[0])){ if(k===1&&ry<94) d=''; size(); if(!L.some(q=>q.k===k&&x-w/2<q.x1+3&&x+w/2>q.x0-3)){ lvl=k; break; } }
       if(lvl<0) continue;
       const yc=y-lvl*ry/2; L.push({k:lvl,x0:x-w/2,x1:x+w/2}); boxed.add(n); boxes.push({n,pr,x,yc,w,h,t1,t2,d,two:!!a}); }
     for(const n of vis){ if(boxed.has(n)) continue; const x=X(n), y=Y(n); const both=common(n.i), cj=J.d.has(n.i), cm=M.d.has(n.i); const col= both?C.b:(cj?C.j:(cm?C.m:C.mut));
