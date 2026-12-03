@@ -481,7 +481,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   function hit(px,py){ for(const B of boxes){ if(px>=B.x-B.w/2&&px<=B.x+B.w/2&&py>=B.yc-B.h/2&&py<=B.yc+B.h/2) return B.n; }
     const g=Math.round((ty-py)/ry); const L=byG[g]; if(!L||Math.abs(ty-g*ry-py)>10) return null; let best=null,bd=9; const bx=new Set(boxes.map(b=>b.n));
     for(const n of L){ if(bx.has(n)) continue; const d=Math.abs(X(n)-px); if(d<bd){ bd=d; best=n; } } return best; }
-  function size(){ const r=cv.getBoundingClientRect(); if(!r.width||!r.height) return; const dpr=window.devicePixelRatio||1; const first=!W; W=r.width; H=r.height; GUT=W<600?60:92; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(first) home(false); else { kx=Math.max(kMin(),kx); ry=Math.max(rFit(),ry); redraw(); } }
+  function size(){ const r=cv.getBoundingClientRect(); if(!r.width||!r.height) return; const dpr=window.devicePixelRatio||1; const first=!W; W=r.width; H=r.height; GUT=W<600?76:92; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(first) home(false); else { kx=Math.max(kMin(),kx); ry=Math.max(rFit(),ry); redraw(); } }
   new ResizeObserver(size).observe(cv);
   const loc=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
   cv.addEventListener('wheel',e=>{ e.preventDefault(); const [x,y]=loc(e); const d=e.deltaMode===1?e.deltaY*33:e.deltaY; zoomAt(x,y,Math.exp(-Math.max(-240,Math.min(240,d))*0.0022)); },{passive:false});
