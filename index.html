@@ -429,7 +429,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
     if(ry>=20){ const g0=Math.max(0,Math.floor((ty-H)/ry)), g1=Math.min(maxG,Math.ceil((ty+10)/ry)); ctx.fillStyle=C.bg; ctx.fillRect(0,0,GUT-10,H); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(GUT-10.5,0); ctx.lineTo(GUT-10.5,H); ctx.stroke();
       for(let g=g0;g<=g1;g++){ const y=ty-g*ry; if(y<14||y>H-4) continue; const two=ry>=34&&genYear[g];
         ctx.font=F4; ctx.fillStyle=C.ink; ctx.fillText(GEN[g]||((W<600?'Gen. ':'Generació ')+(g+1)),8,two?y-6:y);
-        if(two){ ctx.font=F3; ctx.fillStyle=C.mut; ctx.fillText('cap a '+genYear[g],8,y+7); } } }
+        if(two){ ctx.font=F3; ctx.fillStyle=C.mut; ctx.fillText('~'+genYear[g],8,y+7); } } }
   }
   let sibR=[];
   let raf=0; const redraw=()=>{ if(!raf) raf=requestAnimationFrame(()=>{raf=0; drawChart();}); };
