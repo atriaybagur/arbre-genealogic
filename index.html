@@ -454,7 +454,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   function zoomAt(px,py,f){ stop(); const nk=Math.min(KMAX,Math.max(kMin(),kx*f)); const rf=nk/kx; const nr=Math.min(RMAX,Math.max(rFit(),ry*Math.pow(rf,0.55)));
     tx=px-(px-tx)*nk/kx; ty=py+(ty-py)*nr/ry; kx=nk; ry=nr; clampView(); redraw(); }
   function fit(){ go({kx:kMin(),ry:rFit(),tx:GUT,ty:H-46}); }
-  function home(a){ const r=Math.min(RMAX,Math.max(rFit(),(H-120)/8.4)); const pm=Math.abs(prim.get(MARE).y-prim.get(PARE).y)||rows/2; const k=Math.max(kMin(),Math.min(1100/rows,(W-GUT)*0.72/pm)); const t={kx:k,ry:r,tx:k>kMin()?(W+GUT)/2-root.y*k:GUT,ty:H-(W<700?128:64)}; if(a) go(t); else { kx=t.kx; ry=t.ry; tx=t.tx; ty=t.ty; redraw(); } }
+  function home(a){ const r=Math.min(RMAX,Math.max(rFit(),(H-120)/8.4)); const pm=Math.abs(prim.get(MARE).y-prim.get(PARE).y)||rows/2; const k=Math.max(kMin(),Math.min(1100/rows,(W-GUT)*0.72/pm)); const t={kx:k,ry:r,tx:k>kMin()?(W+GUT)/2-root.y*k:GUT,ty:H-38}; if(a) go(t); else { kx=t.kx; ry=t.ry; tx=t.tx; ty=t.ty; redraw(); } }
   function frame(x0,x1,g,s,minGap){ const span=Math.max(1,Math.abs(x1-x0)); let k=Math.min(KMAX,Math.max(kMin(),(W-GUT)*0.8/span)); 
     const r= (g+1.2)*RMAX<=H-60 ? RMAX : Math.max(rFit(),Math.min(RMAX,(H-120)/(g+0.7)));
     const t={kx:k,ry:r,tx:(W+GUT)/2-(x0+x1)/2*k, ty: (g+1.2)*r<=H-60 ? H-70 : Math.max(H-70, H*0.42+g*r) };
