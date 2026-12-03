@@ -177,6 +177,11 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
 .facts .fsrc{display:block;color:var(--muted);font-size:.78rem}
 .facts .fh{margin:8px 0 2px;color:var(--muted);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
 .facts .doc .ft{font-size:.82rem}
+.ger{flex:0 0 100%;border-left:2px dashed var(--line);padding:2px 0 2px 8px;margin:2px 0}
+.ger .gh{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.ger b{font-family:var(--display);font-size:.92rem;font-weight:600}
+.ger .dt{font-size:.8rem;color:var(--muted)}
+.ger .fsrc{display:block;color:var(--muted);font-size:.78rem}
 </style>
 
 <div class="app">
@@ -475,22 +480,31 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   const GT=['','pare o mare','avi o àvia','besavi o besàvia','rebesavi o rebesàvia'];
   function pbtn(i,lbl){ const b=el('button','pb'); b.type='button'; b.append(el('span','dot '+cls(i)), lbl||name(i)); if(!lbl&&dates(i)) b.append(el('span','dt',' '+dates(i))); b.onclick=()=>focus(prim.get(i)); return b; }
   // a note is lines: "* " birth, "⚭ " marriage, "† " death, "– " another fact, "• " a document; " | " separates the fact from its source
-  function rich(t){ const b=el('div','facts'); let docs=false; t.split('\n').forEach(l=>{ const m=l.match(/^([*⚭†–•]) (.*)$/); const sym=m?m[1]:'', body=m?m[2]:l; const k=body.indexOf(' | ');
+  const fdate=x=>{ x=x.trim(); const m=x.match(/^(\d{4})\.\.(\d{4})$/); if(m) return 'entre '+m[1]+' i '+m[2]; if(/^ca /.test(x)) return 'cap al '+x.slice(3); if(x[0]==='/') return 'abans de '+x.slice(1); if(x.slice(-1)==='/') return 'després de '+x.slice(0,-1); return x; };
+  const SRCG='arbre aguasch de Geneanet';
+  function rich(t,d){ const b=el('div','facts'); let docs=false; let L=t?t.split('\n'):[];
+    if(d){ let bi='',de=''; if(d[0]==='†') de=d.slice(1); else { const k=d.indexOf('-'); bi=k<0?d:d.slice(0,k); de=k<0?'':d.slice(k+1); }
+      const has=s=>L.some(l=>l.startsWith(s+' ')); const add=[]; if(bi&&!has('*')) add.push('* '+fdate(bi)+' | '+SRCG); if(de&&!has('†')) add.push('† '+fdate(de)+' | '+SRCG); L=add.concat(L);
+      const ord={'*':0,'⚭':1,'†':2}; L=L.map((l,i)=>[l,i]).sort((p,q)=>((ord[p[0][0]]??3)-(ord[q[0][0]]??3))||(p[1]-q[1])).map(p=>p[0]); }
+    L.forEach(l=>{ const m=l.match(/^([*⚭†–•]) (.*)$/); const sym=m?m[1]:'', body=m?m[2]:l; const k=body.indexOf(' | ');
       if(sym==='•'&&!docs){ docs=true; b.append(el('div','fh','Documents')); }
-      const r=el('div','fr'+(sym==='•'?' doc':'')); r.append(el('span','fs',sym==='–'?'':sym), (()=>{ const d=el('div','ft'); d.append(k<0?body:body.slice(0,k)); if(k>=0) d.append(el('span','fsrc',body.slice(k+3))); return d; })()); b.append(r); }); return b; }
+      const r=el('div','fr'+(sym==='•'?' doc':'')); const ft=el('div','ft'); ft.append(k<0?body:body.slice(0,k)); if(k>=0) ft.append(el('span','fsrc',body.slice(k+3))); r.append(el('span','fs',sym==='–'?'':sym), ft); b.append(r); }); return b; }
+  // a sibling known only from sources: name, then * and † from the parenthesis, then the rest as a small note
+  function gerEl(t){ const b=el('div','ger'); let s=t, dd=''; const pm=s.match(/\s*\(([^)]*\d{4}[^)]*)\)/); if(pm){ const p=pm[1]; s=s.replace(pm[0],''); if(p[0]==='†') dd='† '+p.slice(1).trim(); else { const h=p.split(/\s*–\s*/); dd='* '+h[0].trim()+(h[1]?' · † '+h[1].trim():''); } }
+    const k=s.search(/[,;] /); const nm=(k<0?s:s.slice(0,k)).trim(), rest=k<0?'':s.slice(k+2).trim(); const h=el('div','gh'); h.append(el('b','',nm)); if(dd) h.append(el('span','dt',dd)); b.append(h); if(rest) rest.split(/; /).forEach(q=>b.append(el('div','fsrc',q.trim().replace(/^./,c=>c.toUpperCase())))); return b; }
   function show(n){ const I=$('info'); I.hidden=false; I.textContent=''; I.classList.add('card');
     const x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Tanca'); x.onclick=()=>{ sel=null; I.textContent=''; I.classList.remove('card'); I.append(HINT); redraw(); }; I.append(x);
     const h=el('div','hd'); h.append(el('span','dot '+cls(n.i)), el('b','',name(n.i)), ' ', el('span','dt',dates(n.i))); if(junc.has(n.i)) h.append(' ', el('span','tag','unió')); I.append(h);
     const bits=[]; if(n.g) bits.push(GT[n.g]||('generació '+(n.g+1))); const st=sideText(n.i); if(st) bits.push(st);
     const times=(joinsOf.get(n)||[]).filter(j=>j.to===n).length+1; if(times>1) bits.push('hi arriben '+times+' branques');
     if(bits.length) I.append(el('div','path',bits.join(' · ').replace(/^./,c=>c.toUpperCase())));
-    if(P[n.i][4]) I.append(rich(P[n.i][4]));
+    if(P[n.i][4]||dates(n.i)) I.append(rich(P[n.i][4]||'',P[n.i][1]||''));
     const row=(lbl,ids)=>{ if(!ids.length) return; const r=el('div','rel'); r.append(el('span','rl',lbl)); ids.forEach(i=>r.append(pbtn(i))); I.append(r); };
     const ps=par(n.i); row(ps.length>1?'Pares':'Pare o mare',ps); if(!ps.length&&n.g>0) I.append((CFG.nopares||{})[n.i]?rich(CFG.nopares[n.i]):el('div','path','No se li coneixen els pares: aquí s\'acaba la constància.'));
     const ks=kidsOf.get(n.i)||[]; const sp=[...new Set(ks.flatMap(k=>par(k)).filter(q=>q!==n.i))];
     const gs=[...new Set(ps.flatMap(q=>kidsOf.get(q)||[]).filter(q=>q!==n.i))];
     const gx=(CFG.sibs||[]).filter(q=>q.of===n.i).map(q=>q.nm).concat((CFG.germans||{})[n.i]||[]);
-    if(gs.length||gx.length){ const r=el('div','rel'); r.append(el('span','rl',gs.length+gx.length>1?'Germans':'Germà o germana')); gs.forEach(i=>r.append(pbtn(i))); gx.forEach(t=>r.append(el('span','pb gx',t))); I.append(r); if((CFG.gsrc||{})[n.i]) I.append(el('div','path',CFG.gsrc[n.i])); }
+    if(gs.length||gx.length){ const r=el('div','rel'); r.append(el('span','rl',gs.length+gx.length>1?'Germans':'Germà o germana')); gs.forEach(i=>r.append(pbtn(i))); gx.forEach(t=>r.append(gerEl(t))); I.append(r); if((CFG.gsrc||{})[n.i]) I.append(el('div','path',CFG.gsrc[n.i])); }
     row(sp.length>1?'Parelles':'Parella',sp); row(ks.length>1?'Fills (a l\'arbre)':'Fill o filla (a l\'arbre)',ks);
     const line=[]; let y=n; while(y.up){ y=y.up; line.push(name(y.i)); }
     if(line.length>1) I.append(el('div','path','Baixa per '+line.join(' → ')));
