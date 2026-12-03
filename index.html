@@ -321,7 +321,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   // a rough date for every generation: the median known birth year
   const birth=i=>{ const m=/^\/?(?:ca )?(\d{4})/.exec(dates(i)||''); return m?+m[1]:null; };
   const genYear=byG.map(L=>{ const ys=L.map(n=>birth(n.i)).filter(Boolean).sort((a,b)=>a-b); return ys.length>=3?ys[ys.length>>1]:null; });
-  const GEN=[CFG.you,'Pares','Avis','Besavis','Rebesavis'];
+  const GEN=[CFG.you,'Pares','Avis','Besavis'];
   const RMAX=96, KMAX=180; let GUT=92, W=0,H=0,kx=1,ry=RMAX,tx=GUT,ty=0,sel=null,hov=null,showJoins=false,matches=new Set();
   // full path of a pair's closest link, as [child node, parent node] steps on both sides
   function pathOf(p){ const c=p.an.couples[0]; if(!c) return []; const out=[], seen=new Set();
@@ -481,7 +481,7 @@ window.ARBRE_CFG={"gsrc": {"5": "Germans segons sa família, sa premsa i es regi
   function hit(px,py){ for(const B of boxes){ if(px>=B.x-B.w/2&&px<=B.x+B.w/2&&py>=B.yc-B.h/2&&py<=B.yc+B.h/2) return B.n; }
     const g=Math.round((ty-py)/ry); const L=byG[g]; if(!L||Math.abs(ty-g*ry-py)>10) return null; let best=null,bd=9; const bx=new Set(boxes.map(b=>b.n));
     for(const n of L){ if(bx.has(n)) continue; const d=Math.abs(X(n)-px); if(d<bd){ bd=d; best=n; } } return best; }
-  function size(){ const r=cv.getBoundingClientRect(); if(!r.width||!r.height) return; const dpr=window.devicePixelRatio||1; const first=!W; W=r.width; H=r.height; GUT=W<600?76:92; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(first) home(false); else { kx=Math.max(kMin(),kx); ry=Math.max(rFit(),ry); redraw(); } }
+  function size(){ const r=cv.getBoundingClientRect(); if(!r.width||!r.height) return; const dpr=window.devicePixelRatio||1; const first=!W; W=r.width; H=r.height; GUT=W<600?60:92; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); if(first) home(false); else { kx=Math.max(kMin(),kx); ry=Math.max(rFit(),ry); redraw(); } }
   new ResizeObserver(size).observe(cv);
   const loc=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
   cv.addEventListener('wheel',e=>{ e.preventDefault(); const [x,y]=loc(e); const d=e.deltaMode===1?e.deltaY*33:e.deltaY; zoomAt(x,y,Math.exp(-Math.max(-240,Math.min(240,d))*0.0022)); },{passive:false});
