@@ -353,6 +353,8 @@ window.ARBRE_CFG={"fotos": {"3": ["joan-bagur-faner", "Joan Bagur Faner. Foto de
   let rows=0; (function lay(n){ if(!n.kids.length){ n.y=rows++; n.span=1; n.lo=n.hi=n.y; return; }
     n.kids.forEach(lay); n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2; n.span=n.kids.reduce((s,k)=>s+k.span,0); n.lo=n.kids[0].lo; n.hi=n.kids[n.kids.length-1].hi; })(root);
   const maxG=Math.max(...N.map(n=>n.g)); const byG=[]; N.forEach(n=>(byG[n.g]=byG[n.g]||[]).push(n));
+  // room: the free width around a person within their own generation, in rows. A person whose parents are drawn elsewhere (a repeated branch) is a leaf with span 1, yet may have plenty of room for a name
+  byG.forEach(L=>{ L.sort((p,q)=>p.y-q.y); L.forEach((n,k)=>{ const l=k>0?n.y-L[k-1].y:Infinity, r=k<L.length-1?L[k+1].y-n.y:Infinity; n.room=Math.max(n.span, Math.min(Math.min(l,r)*2, 400)); }); });
   const joinsOf=new Map(); joins.forEach(j=>{ for(const n of [j.from,j.to]){ if(!joinsOf.has(n)) joinsOf.set(n,[]); joinsOf.get(n).push(j); } });
   // a rough date for every generation: the median known birth year
   const birth=i=>{ const m=/^\/?(?:ca )?(\d{4})/.exec(dates(i)||''); return m?+m[1]:null; };
@@ -430,11 +432,11 @@ window.ARBRE_CFG={"fotos": {"3": ["joan-bagur-faner", "Joan Bagur Faner. Foto de
     ctx.textBaseline='middle'; ctx.textAlign='center';
     const vis=[], cand=[];
     for(const n of N){ const x=X(n); if(x<-110||x>W+110) continue; const y=Y(n); if(y<-50||y>H+30) continue; vis.push(n);
-      const pr= n===sel?6: topSet.has(n.i)?5.5: keep.has(n)?5: n===hov?4.5: onSel.has(n)?4: matches.has(n)?3: n.g<=3?2: (n.span*kx>=96&&ry>=40)?1:0;
+      const pr= n===sel?6: topSet.has(n.i)?5.5: keep.has(n)?5: n===hov?4.5: onSel.has(n)?4: matches.has(n)?3: n.g<=3?2: (n.room*kx>=96&&ry>=40)?1:0;
       if(pr) cand.push([pr,n]); }
     cand.sort((a,b)=>b[0]-a[0]||b[1].span-a[1].span||a[1].y-b[1].y);
     const placed=[]; boxes=[]; const boxed=new Set();
-    for(const [pr,n] of cand){ const x=X(n), y=Y(n); const [a,b]=split(name(n.i)); const maxw=pr>=3?170:Math.max(70,Math.min(170,n.span*kx-8));
+    for(const [pr,n] of cand){ const x=X(n), y=Y(n); const [a,b]=split(name(n.i)); const maxw=pr>=3?170:Math.max(70,Math.min(170,n.room*kx-8));
       const t1=cut(a||b,a?F1:F2,maxw), t2=a?cut(b,F2,maxw):''; // years go under the name whenever the row is tall enough; a box pushed half a row up only keeps them at full height
       let d=ry>=60?dates(n.i):''; let w=0,h=0; const size=()=>{ w=Math.max(tw(t1,a?F1:F2),t2?tw(t2,F2):0,d?tw(d,F3):0)+12; h=(1+(t2?1:0)+(d?1:0))*13+8; };
       const L=placed[n.g]||(placed[n.g]=[]); let lvl=-1;
