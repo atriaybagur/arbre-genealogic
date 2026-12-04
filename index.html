@@ -97,6 +97,7 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
 .zbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .zb{font:inherit;font-size:.85rem;min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;white-space:nowrap;cursor:pointer;color:var(--ink);flex:none}
+.chk+.zb{margin-left:8px;flex:none}
 .chk input{width:16px;height:16px;margin:0;accent-color:var(--both);cursor:pointer}
 .zb:focus-visible{outline:2px solid var(--both);outline-offset:2px}
 .info{font-size:.88rem;min-height:2.6em}
@@ -127,7 +128,7 @@ body{padding:0;overflow:hidden}
 #cv:focus-visible{outline:2px solid var(--both);outline-offset:-2px}
 .info.card{position:relative;padding-right:34px}
 .app .info.card{position:absolute;top:10px;bottom:auto;left:102px;width:min(440px,calc(100% - 120px))}
-@media (max-width:700px){ .app .info.card{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:10px;width:auto;right:10px;max-height:40%} #zhome{display:none} }
+@media (max-width:700px){ .app .info.card{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:10px;width:auto;right:10px;max-height:40%} }
 .info .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
 .info .x{position:absolute;right:6px;top:6px;width:24px;height:24px;border:0;border-radius:4px;background:none;color:var(--muted);font-size:1.1rem;line-height:1;cursor:pointer}
 .info .x:hover{background:var(--bg);color:var(--ink)}
@@ -206,7 +207,7 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
     <input type="search" id="q" placeholder="Cerca un nom o llinatge" aria-label="Cerca una persona">
     <span class="lbl">Mostra el lligam de parentiu de:</span>
     <div class="chips" id="pairs"></div>
-    <label class="chk" title="Mostra les línies corbes que uneixen una persona amb les altres branques que també hi arriben"><input type="checkbox" id="zlines"> Lligams creuats</label>
+    <label class="chk" title="Mostra les línies corbes que uneixen una persona amb les altres branques que també hi arriben"><input type="checkbox" id="zlines"> Lligams creuats</label> <button class="zb" id="zhome" type="button" title="Torna al zoom i a la posició del principi">Restableix sa vista</button>
   </header>
   <div class="stage">
     <canvas id="cv" aria-label="Arbre d'avantpassats amb zoom"></canvas>
@@ -214,7 +215,6 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
     <div class="zbtns" hidden style="display:none">
       <button class="zb" id="zin" type="button" aria-label="Acosta" title="Acosta">+</button>
       <button class="zb" id="zout" type="button" aria-label="Allunya" title="Allunya">−</button>
-      <button class="zb" id="zhome" type="button" title="Torna a la vista inicial">Inici</button>
       <button class="zb" id="zfit" type="button" title="Tot l'arbre, fins al segle XVI">Tot</button>
       <button class="zb" id="zpare" type="button" title="La banda del pare">Pare</button>
       <button class="zb" id="zmare" type="button" title="La banda de la mare">Mare</button>
