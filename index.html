@@ -96,6 +96,8 @@ ul.t ul.t{margin-left:9px;padding-left:12px;border-left:1px solid var(--line)}
 #cv:active{cursor:grabbing}
 .zbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .zb{font:inherit;font-size:.85rem;min-width:34px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;white-space:nowrap;cursor:pointer;color:var(--ink);flex:none}
+.chk input{width:16px;height:16px;margin:0;accent-color:var(--both);cursor:pointer}
 .zb:focus-visible{outline:2px solid var(--both);outline-offset:2px}
 .info{font-size:.88rem;min-height:2.6em}
 .info b{font-family:var(--display);font-size:1.05rem;font-weight:600}
@@ -125,7 +127,7 @@ body{padding:0;overflow:hidden}
 #cv:focus-visible{outline:2px solid var(--both);outline-offset:-2px}
 .info.card{position:relative;padding-right:34px}
 .app .info.card{position:absolute;top:10px;bottom:auto;left:102px;width:min(440px,calc(100% - 120px))}
-@media (max-width:700px){ .app .info.card{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:10px;width:auto;right:10px;max-height:40%} #zhome,#zlines{display:none} }
+@media (max-width:700px){ .app .info.card{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));left:10px;width:auto;right:10px;max-height:40%} #zhome{display:none} }
 .info .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
 .info .x{position:absolute;right:6px;top:6px;width:24px;height:24px;border:0;border-radius:4px;background:none;color:var(--muted);font-size:1.1rem;line-height:1;cursor:pointer}
 .info .x:hover{background:var(--bg);color:var(--ink)}
@@ -204,6 +206,7 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
     <input type="search" id="q" placeholder="Cerca un nom o llinatge" aria-label="Cerca una persona">
     <span class="lbl">Mostra el lligam de parentiu de:</span>
     <div class="chips" id="pairs"></div>
+    <label class="chk" title="Mostra les línies corbes que uneixen una persona amb les altres branques que també hi arriben"><input type="checkbox" id="zlines"> Lligams creuats</label>
   </header>
   <div class="stage">
     <canvas id="cv" aria-label="Arbre d'avantpassats amb zoom"></canvas>
@@ -217,7 +220,6 @@ button.res{font:inherit;font-size:.86rem;color:var(--ink);text-align:left;width:
       <button class="zb" id="zmare" type="button" title="La banda de la mare">Mare</button>
       <button class="zb" id="zjoin" type="button" title="El lligam més proper de la parella triada">Lligam</button>
       <button class="zb" id="zavis" type="button" hidden style="display:none">Avis cosins</button>
-      <button class="zb" id="zlines" type="button" aria-pressed="false" title="Mostra o amaga les línies corbes de les branques que es repeteixen">Branques repetides</button>
     </div>
     <div class="info" id="info">Roda o pessic per fer zoom, arrossega per moure't. Pitja una persona per veure'n la fitxa; dues vegades per anar-hi.</div>
     <div class="key">
@@ -414,7 +416,7 @@ window.ARBRE_CFG={"fotos": {"3": ["joan-bagur-faner", "Joan Bagur Faner. Foto de
     const curve=j=>{ const x0=X(j.from), y0=Y(j.from), x1=X(j.to), y1=Y(j.to); if((x1<0&&x0<0)||(x1>W&&x0>W)) return;
       ctx.moveTo(x0,y0); const lift=Math.max(ry*0.9, Math.min(140, Math.abs(x1-x0)*0.25)); ctx.bezierCurveTo(x0,y0-lift, x1,y1+lift, x1,y1+10); ctx.lineTo(x1,y1); };
     // repeated branches, only on request and only those that start or end inside the view: a line that merely crosses the screen says nothing
-    if(showJoins){ const inV=n=>{ const x=X(n), y=Y(n); return x>=0&&x<=W&&y>=0&&y<=H; }; ctx.strokeStyle=C.b; ctx.lineWidth=1; ctx.globalAlpha=0.3; ctx.beginPath(); let c=0; for(const j of joins){ if(inV(j.from)||inV(j.to)){ curve(j); if(++c>600) break; } } ctx.stroke(); }
+    if(showJoins){ const inV=n=>{ const x=X(n), y=Y(n); return x>=0&&x<=W&&y>=0&&y<=H; }; ctx.strokeStyle=C.b; ctx.lineWidth=1.2; ctx.globalAlpha=0.45; ctx.beginPath(); let c=0; for(const j of joins){ if(inV(j.from)||inV(j.to)){ curve(j); if(++c>600) break; } } ctx.stroke(); }
     const step=e=>{ const a=e[0], b=e[1]; if(b.up===a){ const x0=X(a), y0=Y(a), x1=X(b), y1=Y(b), my=y0-ry/2; ctx.moveTo(x0,y0); ctx.lineTo(x0,my); ctx.lineTo(x1,my); ctx.lineTo(x1,y1); } else curve({from:a,to:b}); };
     ctx.lineJoin='round';
     ctx.globalAlpha=1; ctx.strokeStyle=C.b; ctx.lineWidth=2.5; ctx.beginPath(); for(const e of main) step(e); ctx.stroke();
@@ -581,7 +583,7 @@ window.ARBRE_CFG={"fotos": {"3": ["joan-bagur-faner", "Joan Bagur Faner. Foto de
   $('zin').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1.6); $('zout').onclick=()=>zoomAt((W+GUT)/2,H*0.6,1/1.6); $('zfit').onclick=fit; $('zjoin').onclick=()=>{ if(FULL&&hl){ hl=false; document.querySelectorAll('#pairs .chip').forEach(b=>b.setAttribute('aria-pressed','false')); onPair(); return; } goJoin(); };
   $('zavis').setAttribute('aria-pressed',String(!FULL)); $('zavis').onclick=()=>{ if(avis.length&&FULL){ setAvis(false); return; } setAvis(true); goPath(avis); }; $('zpare').onclick=()=>focus(prim.get(PARE)); $('zmare').onclick=()=>focus(prim.get(MARE));
   if($('zhome')) $('zhome').onclick=()=>home(true);
-  if($('zlines')) $('zlines').onclick=()=>{ showJoins=!showJoins; $('zlines').setAttribute('aria-pressed',String(showJoins)); redraw(); };
+  if($('zlines')){ const zl=$('zlines'); showJoins=zl.checked; zl.onchange=()=>{ showJoins=zl.checked; redraw(); }; }
   onPair=()=>{ setMain(); if(FULL) $('zjoin').setAttribute('aria-pressed',String(hl)); if(W) redraw(); };
   // full-screen chart starts plain: kinship highlights only when asked for
   if(FULL){ hl=false; setAvis(false); document.querySelectorAll('#pairs .chip').forEach(b=>b.setAttribute('aria-pressed','false')); onPair(); }
