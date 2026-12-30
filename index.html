@@ -525,7 +525,10 @@ window.ARBRE_CFG={"fotos": {"3": ["joan-bagur-faner", "Joan Bagur Faner. Foto de
   function thumb(f,cls){ const b=el('button',cls); b.type='button'; b.title='Amplia la foto'; const im=el('img'); im.src='fotos/'+f[0]+'-p.webp'; im.alt=f[1]; im.loading='lazy'; b.append(im); b.onclick=e=>{ e.stopPropagation(); lightbox(f[0],f[1]); }; return b; }
   const fotoG=t=>{ const G=CFG.fotosg||{}; for(const k in G) if(t.startsWith(k)||t.replace(/^[^ ]+ \(([^)]+)\)/,'$1').startsWith(k)) return G[k]; return null; };
   // text with its web addresses turned into short links
-  function link(e,t){ t.split(/(https?:\/\/[^\s),;]+)/).forEach((p,i)=>{ if(i%2){ const l=el('a','',/geneanet\.org\/cemetery/.test(p)?'foto '+p.split('/').pop():p.replace(/^https?:\/\//,'')); l.href=p; l.target='_blank'; l.rel='noopener'; e.append(l); } else if(p) e.append(p); }); }
+  let GWQ='';
+  const gwq=nm=>{ const w=nm.replace(/\([^)]*\)/g,' ').split(/\s+/).filter(Boolean), up=x=>x.length>1&&x===x.toUpperCase()&&x!==x.toLowerCase(); const f=x=>x.map(y=>y.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()).join('+'); const sn=w.filter(up), gn=w.filter(x=>!up(x)); return sn.length&&gn.length?'https://gw.geneanet.org/aguasch?lang=ca&n='+f(sn)+'&p='+f(gn)+'&type=fiche':''; };
+  function alink(e,txt,href){ const l=el('a','',txt); l.href=href; l.target='_blank'; l.rel='noopener'; e.append(l); }
+  function link(e,t){ t.split(/(https?:\/\/[^\s),;]+)/).forEach((p,i)=>{ if(i%2){ const ev=p.indexOf('/evidencies/')>=0, pg=p.split('#pag-')[1]; alink(e,ev?(pg?(pg==='1'?'veure es document, pàg. 1':'pàg. '+pg):'veure es document'):/geneanet\.org\/cemetery/.test(p)?'foto '+p.split('/').pop():p.replace(/^https?:\/\//,''),p); } else if(p) p.split(/(arbre aguasch de Geneanet)/).forEach((q,j)=>{ if(j%2&&GWQ) alink(e,q,GWQ); else if(q) e.append(q); }); }); }
   function rich(t,d){ const b=el('div','facts'); let docs=false; let L=t?t.split('\n'):[];
     if(d){ let bi='',de=''; if(d[0]==='†') de=d.slice(1); else { const k=d.indexOf('-'); bi=k<0?d:d.slice(0,k); de=k<0?'':d.slice(k+1); }
       const has=s=>L.some(l=>l.startsWith(s+' ')); const add=[]; if(bi&&!has('*')) add.push('* '+fdate(bi)+' | '+SRCG); if(de&&!has('†')) add.push('† '+fdate(de)+' | '+SRCG); L=add.concat(L);
@@ -543,7 +546,7 @@ window.ARBRE_CFG={"fotos": {"3": ["joan-bagur-faner", "Joan Bagur Faner. Foto de
     const bits=[]; if(n.g) bits.push(GT[n.g]||('generació '+(n.g+1))); const st=sideText(n.i); if(st) bits.push(st);
     const times=(joinsOf.get(n)||[]).filter(j=>j.to===n).length+1; if(times>1) bits.push('hi arriben '+times+' branques');
     if(bits.length) I.append(el('div','path',bits.join(' · ').replace(/^./,c=>c.toUpperCase())));
-    if(P[n.i][4]||dates(n.i)) I.append(rich(P[n.i][4]||'',P[n.i][1]||''));
+    GWQ=gwq(name(n.i)); if(P[n.i][4]||dates(n.i)) I.append(rich(P[n.i][4]||'',P[n.i][1]||''));
     const row=(lbl,ids)=>{ if(!ids.length) return; const r=el('div','rel'); r.append(el('span','rl',lbl)); ids.forEach(i=>r.append(pbtn(i))); I.append(r); };
     const ps=par(n.i); row(ps.length>1?'Pares':'Pare o mare',ps); if(!ps.length&&n.g>0) I.append((CFG.nopares||{})[n.i]?rich(CFG.nopares[n.i]):el('div','path','No se li coneixen els pares: aquí s\'acaba la constància.'));
     const ks=kidsOf.get(n.i)||[]; const sp=[...new Set(ks.flatMap(k=>par(k)).filter(q=>q!==n.i))];
